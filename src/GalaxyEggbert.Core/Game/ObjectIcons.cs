@@ -1,0 +1,837 @@
+using System;
+using System.Collections.Generic;
+using GalaxyEggbert.Def;
+using GalaxyEggbert.Worlds;
+
+namespace GalaxyEggbert.Game;
+
+/// <summary>A picture's place in its sheet, in texture coordinates.</summary>
+public readonly record struct ObjectIconUv(float U0, float V0, float U1, float V1);
+
+public static class ObjectIcons
+{
+    public static int ResolveObjectIconFrame(ObjectType type, int p)
+    {
+        ReadOnlySpan<int> kCle1 = [209,210,211,212,213,214,215,214,213,212,211,210];
+        ReadOnlySpan<int> kCle2 = [220,221,222,221,220,219,218,217,216,217,218,219];
+        ReadOnlySpan<int> kCle3 = [229,228,227,226,225,224,223,224,225,226,227,228];
+        // Fixed 2026-07-20 -- real table_shield (Tables.cpp:1709-1713) has
+        // 16 entries (144-151, then 266-273), not 8 -- the second half was
+        // simply missing.
+        ReadOnlySpan<int> kShield = [144,145,146,147,148,149,150,151,
+        266,267,268,269,270,271,272,273];
+        ReadOnlySpan<int> kBulldozer = [66,66,67,67,66,66,65,65];
+        ReadOnlySpan<int> kBird = [98,99,100,101,102,103,104,105];
+        ReadOnlySpan<int> kFish = [82,82,81,81,82,82,83,83];
+        ReadOnlySpan<int> kBlupit = [249,249,250,250,249,249,248,248];
+        // Real table_tresortrack (Tables.cpp:1792-1795, Invert-burst-adjacent
+        // fix, 2026-07-14) -- an 11-frame oscillating shimmer (166 down to
+        // 161 and back), NOT a simple ascending range like the old wrong
+        // formula here assumed.
+        ReadOnlySpan<int> kTresorTrack = [166,165,164,163,162,161,162,163,164,165,166];
+        // Real table_explo4 (Tables.cpp:1391, fan-hit shockwave fix,
+        // 2026-07-14) -- NOT a simple ascending range (jumps from 15 back
+        // to 7 partway through), same category of bug as kTresorTrack
+        // above.
+        ReadOnlySpan<int> kExplo4 = [12,13,14,15,7,8,9,10,11];
+        // Real table_explo3 (Tables.cpp:1384-1388, fish/bird explosion
+        // flash fix, 2026-07-14) -- a 20-frame repeating oscillation
+        // (32,32,34,34 x3, then 32,32,35,35 x2), NOT a simple ascending
+        // range, same category of bug as kExplo4/kTresorTrack above.
+        ReadOnlySpan<int> kExplo3 = [
+            32,32,34,34,32,32,34,34,32,32,
+        34,34,32,32,35,35,32,32,35,35
+            ];
+        // Real table_explo2 (Tables.cpp:1377-1381, follower-blocked-path
+        // debris flash fix, 2026-07-14) -- 20-frame scattered debris with
+        // real `-1` "no sprite this tick" entries interspersed throughout
+        // (reuses the same renderer `-1`-skip support added for the
+        // bullet-splat effect), NOT a simple ascending range.
+        ReadOnlySpan<int> kExplo2 = [
+            12,-1,13,14,-1,15,13,-1,14,15,
+        12,-1,13,15,14,14,-1,14,15,13
+            ];
+        // mobile-eggbert Tables.cpp:1578-1590, table_dynamitef (standing approval
+        // for small animation tables). Decor.cpp:8252-8256 uses phase / ScaleDiv(1):
+        // one entry per original 20 Hz tick, like the neighbouring animations.
+        ReadOnlySpan<int> kDynamiteFuse = [
+            253,252,254,252,252,255,252,254,253,252,
+        253,254,255,252,255,253,252,254,252,255,
+        253,254,252,253,255,254,255,252,253,254,
+        255,252,253,254,255,254,254,253,254,255,
+        253,252,255,254,255,253,252,254,253,255,
+        253,254,252,253,255,254,252,255,253,254,
+        255,253,252,254,255,254,252,253,254,255,
+        253,254,255,254,255,253,252,254,253,255,
+        253,254,255,253,255,254,255,252,253,254,
+        255,253,253,254,255,254,252,253,254,255
+            ];
+        // Real table_explo1 (Tables.cpp:1368-1374, dynamite-blast flash
+        // fix, 2026-07-14) -- the real 39-frame primary blast sequence
+        // repeatedly bounces back and forth between adjacent values
+        // (e.g. ...,4,3,4,3,3,4,4,...) rather than advancing monotonically,
+        // same category of bug as kExplo4/kTresorTrack above.
+        ReadOnlySpan<int> kExplo1 = [
+            0,0,1,1,2,2,3,3,4,3,
+        4,4,3,4,3,3,4,4,5,5,
+        4,5,6,5,6,6,5,5,6,7,
+        7,8,8,9,9,10,10,11,11
+            ];
+        // Real table_explo7 (Tables.cpp:1407-1422, teleporter arc fix,
+        // 2026-07-14) -- a 128-frame "large multi-particle scatter" with
+        // `-1` blanks interspersed throughout (not just a leading/trailing
+        // delay like table_sploutch2/3) for a staggered, flickering look;
+        // the renderer's existing `-1`-skip support (added for the
+        // bullet-splat effect) already handles this.
+        ReadOnlySpan<int> kExplo7 = [
+            60,61,-1,63,64,65,62,64,62,60,
+        62,-1,65,-1,60,65,63,61,62,-1,
+        64,65,-1,62,64,61,62,63,-1,65,
+        60,-1,65,-1,63,65,-1,61,60,65,
+        62,63,64,-1,62,63,-1,62,62,60,
+        62,-1,65,-1,60,65,64,61,62,63,
+        -1,65,60,-1,63,61,62,-1,64,65,
+        -1,62,62,60,62,-1,65,-1,60,65,
+        60,61,-1,63,64,65,62,64,63,61,
+        62,-1,64,65,-1,62,60,61,-1,63,
+        64,65,62,64,-1,60,-1,-1,65,-1,
+        60,-1,63,-1,62,-1,-1,65,-1,-1,
+        -1,61,-1,-1,-1,60,-1,-1
+            ];
+        // Real table_explo5/6/8 (Tables.cpp:1395-1425, found 2026-07-16 -- these 3 were the only
+        // remaining explo tables still using an approximation formula instead of an exact
+        // transcription after the 2026-07-14 pass fixed explo1/2/3/4/7). Same "wrong divisor"
+        // bug as every array above (`(p/6) % N` instead of `p % N`, `Config::ScaleDiv(1)==1`).
+        // table_explo5 has real `-1` "no sprite this tick" entries producing an alternating
+        // visible/invisible strobe (the renderer's existing `-1`-skip support already handles
+        // it); explo6/8 have no blanks, plain ascending ranges.
+        ReadOnlySpan<int> kExplo5 = [54,-1,55,-1,56,-1,57,-1,58,-1,59,-1];
+        ReadOnlySpan<int> kExplo6 = [54,55,56,57,58,59];
+        ReadOnlySpan<int> kExplo8 = [7,8,9,10,11];
+        // Real table_tentacule (Tables.cpp:1457-1464, VISUAL-021, fixed
+        // 2026-07-20) -- ObjectType53's tentacle rise/hold/retract cycle;
+        // bounded within icons 70-86, 2 real -1 blank frames.
+        ReadOnlySpan<int> kTentacule = [
+            86,85,84,83,84,85,86,-1,86,85,
+        84,83,82,81,80,79,78,77,76,75,
+        74,73,72,71,70,70,70,70,71,72,
+        73,74,75,76,77,78,79,80,81,82,
+        83,84,85,86,-1];
+        // Real table_glu (Tables.cpp:1610-1615, VISUAL-016, fixed
+        // 2026-07-20) -- ObjectType34's goo-particle cycle; identical
+        // values to BlupiController's own already-approved kGluFrames
+        // (same real table, reused for Blupi's Glu death-cause animation).
+        ReadOnlySpan<int> kGlu = [
+            168,168,169,169,170,170,171,171,170,170,
+        169,169,168,168,169,169,169,168,168,169,
+        169,170,170,169,168];
+        // Real table_clear (Tables.cpp:1623-1632, fixed 2026-07-20) --
+        // ObjectType37's cycle; identical values to BlupiController's own
+        // already-approved kClear1Frames (same real table, reused for
+        // Blupi's Clear1 death-cause animation).
+        ReadOnlySpan<int> kClear = [
+            40,40,40,40,41,41,41,41,40,40,
+        40,40,40,40,40,41,41,41,40,40,
+        40,40,40,40,40,41,41,41,40,40,
+        42,42,42,43,43,43,44,44,44,45,
+        45,45,46,46,47,47,46,46,47,47,
+        46,46,47,47,46,46,47,47,46,46,
+        47,47,46,46,47,47,46,46,47,47];
+        // Real table_follow2 (Tables.cpp:1539, fixed 2026-07-20) --
+        // ObjectType97's follower-creature cycle, step of 2, not 1.
+        ReadOnlySpan<int> kFollow2 = [256,258,260,262,264];
+        // Real table_plouf/table_tiplouf/table_blup (Tables.cpp:1508-1519,
+        // found 2026-07-17 during water-splash research) -- same "wrong
+        // approximation formula" bug class as every array above. Plouf is a
+        // 7-frame ripple oscillating 99->102->99 (NOT a monotonic range up
+        // to 105); Tiplouf is only 3 frames, {244,99,244} -- icon 244 is the
+        // ambient background, 99 the visible droplet on the middle frame
+        // (NOT a monotonic range up to 246); Blup is a 20-frame shuffled
+        // reuse of just 4 icons (103-106), NOT a growing range up to 122.
+        ReadOnlySpan<int> kPlouf = [99,100,101,102,101,100,99];
+        ReadOnlySpan<int> kTiplouf = [244,99,244];
+        ReadOnlySpan<int> kBlup = [
+            103,104,105,106,104,103,106,105,103,104,
+        103,105,106,103,105,106,103,104,106,105
+            ];
+        // Real table_magictrack (Tables.cpp:1754-1759, Shield/Power magic
+        // trail fix, 2026-07-14) -- NOT a simple ascending range: the real
+        // 24-frame "loop departs Blupi" animation repeats icons 152-156
+        // TWICE (frames 0-9) before continuing upward, same category of
+        // bug as kExplo1/kExplo4/kTresorTrack above.
+        ReadOnlySpan<int> kMagicTrack = [
+            152,153,154,155,156,152,153,154,155,156,
+        157,158,159,160,157,158,159,160,161,162,
+        163,164,165,166
+            ];
+        // Real table_shieldtrack (Tables.cpp:1769-1773) -- same
+        // repeats-twice-then-continues shape as kMagicTrack above. Also
+        // fixes a second bug: the previous static "274 (first-frame only)"
+        // return assumed a naive ascending 274..293 range would overflow
+        // this engine's element.png sheet, but the REAL table only reaches
+        // 288 -- comfortably within bounds, so the full animation fits.
+        ReadOnlySpan<int> kShieldTrack = [
+            274,275,276,277,278,274,275,276,277,278,
+        279,280,281,282,283,284,285,286,287,288
+            ];
+        // Real table_sploutch2/3 (Tables.cpp:1436-1448, bullet-splat
+        // effect fix, 2026-07-14) -- -1 means "no sprite this tick" (a
+        // real leading delay before the splash icons begin: 3 ticks for
+        // table_sploutch2, 8 for table_sploutch3, modeling debris that
+        // fell from progressively greater heights).
+        ReadOnlySpan<int> kSploutch2 = [-1,-1,-1,90,91,92,93,94,95,96,97,98,99];
+        ReadOnlySpan<int> kSploutch3 = [-1,-1,-1,-1,-1,-1,-1,-1,90,91,92,93,94,95,96,97,98,99];
+        ReadOnlySpan<int> kGuepeLeft = [195,196,197,198,197,196];
+        ReadOnlySpan<int> kCreature = [247,248,249,250,251,250,249,248];
+        ReadOnlySpan<int> kBlupihLeft = [66,67,68,67,66,69,70,69];
+        ReadOnlySpan<int> kFollow1 = [256,256,256,257,257,258,259,260,261,262,
+        263,264,264,265,265,265,264,264,263,262,
+        261,260,259,258,257,257];
+        ReadOnlySpan<int> kChenille = [311,312,313,314,315,316];
+        // table_chenillei (ObjectType48's "leftward carry" reverse-direction
+        // track, mobile-eggbert-reference/03-objects.md: "table_chenillei[0]
+        // =316") -- same 6 icons as table_chenille, reverse order.
+        ReadOnlySpan<int> kChenillei = [316,315,314,313,312,311];
+        ReadOnlySpan<int> kCleGeneric = [122,123,124,125,126,127,128,127,126,125,124,123];
+        ReadOnlySpan<int> kSkate = [129,129,129,129,130,130,130,131,131,132,
+        132,133,133,134,134,134,135,135,135,135,
+        134,134,134,133,133,132,132,131,131,131,
+        130,130,130,130];
+        ReadOnlySpan<int> kPower = [136,137,138,139,140,141,142,143];
+        ReadOnlySpan<int> kInvert = [187,187,187,188,189,190,191,192,193,194,
+        187,187,187,194,193,192,191,190,189,188];
+        // table_electro (ObjectType38, electric arc) -- transcribed from
+        // mobile-eggbert's Tables.cpp with explicit user approval
+        // (2026-07-09, NEXT.md §3), the real 90-tick table: ticks 0-29
+        // alternate 266/267 (blupi1.png channel), ticks 30-89 cycle through
+        // element.png icons 40-47 (Decor.cpp confirms the channel switch at
+        // tick 30). Real mobile-eggbert behavior is a one-shot (the object
+        // despawns once phase>=90) -- simplified here to a continuous
+        // `% 90` loop, matching this function's existing convention for
+        // every other multi-frame type (e.g. kFollow1/kSkate above).
+        ReadOnlySpan<int> kElectro = [
+            266,267,266,267,266,267,266,267,266,267,
+        266,267,266,267,266,267,266,267,266,267,
+        266,267,266,267,266,267,266,267,266,267,
+        40, 40, 40, 40, 41, 41, 41, 41, 40, 40,
+        40, 40, 40, 40, 40, 41, 41, 41, 40, 40,
+        40, 40, 40, 40, 40, 41, 41, 41, 40, 40,
+        42, 42, 42, 43, 43, 43, 44, 44, 44, 45,
+        45, 45, 46, 46, 47, 47, 46, 46, 47, 47,
+        46, 46, 47, 47, 46, 46, 47, 47, 46, 46];
+        switch (type)
+        {
+            // Category B fill-in (2026-07-09, NEXT.md §3): real behavior
+            // confirmed in mobile-eggbert but never level-placed, so these
+            // had no icon at all before (fell through to default: return 0,
+            // a wrong/placeholder icon). Sourced from
+            // mobile-eggbert-reference/03-objects.md's Category B table
+            // (icon + frame count only -- table_X[0]=N notation -- not a
+            // Tables.cpp per-frame array transcription). Where the
+            // documented frame count stays within element.png's 290-icon
+            // grid (29 rows x 10 cols), a consecutive-icon cycle is used,
+            // matching this function's existing convention for simple
+            // animations (e.g. ObjectType2/6/7 above). Non-consecutive sequences
+            // use the cited reference tables above.
+            case ObjectType.ObjectType23: return 176;
+            // Fixed 2026-07-14 (plan.md VISUAL-011-adjacent, Shield/Power
+            // magic trail): wrong divisor (6 instead of the real
+            // `Config::ScaleDiv(1)==1`) and wrong ascending-arithmetic
+            // assumption -- real table_magictrack repeats icons 152-156
+            // twice before continuing (see kMagicTrack above).
+            case ObjectType.ObjectType27: return kMagicTrack[p % 24];
+            case ObjectType.ObjectType28: return 167;
+            case ObjectType.ObjectType29: return 177;
+            // Fixed 2026-07-20 (VISUAL-016) -- real table_glu (Tables.cpp:1610-1615)
+            // oscillates within icons 168-171 (identical to BlupiController's own
+            // already-approved kGluFrames, the same real table reused for Blupi's
+            // Glu death-cause animation), NOT an ascending range from 168; also had
+            // the wrong divisor (6 instead of the real Config::ScaleDiv(1)==1).
+            case ObjectType.ObjectType34: return kGlu[p % 25];
+            // Fixed 2026-07-14 (plan.md VISUAL-013, Pollution puff): wrong
+            // divisor (6 instead of the real `Config::ScaleDiv(2)==2`) --
+            // real `table_pollution` (`Tables.cpp:1494`) is a plain
+            // ascending range (179..186), so only the divisor needed
+            // fixing, unlike the non-monotonic tables fixed elsewhere.
+            case ObjectType.ObjectType36: return 179 + (p / 2) % 8;
+            // Fixed 2026-07-20 -- same bug shape as ObjectType34/53 above:
+            // the real table_clear (Tables.cpp:1623-1632) oscillates within
+            // icons 40-47 (identical to BlupiController's own
+            // already-approved kClear1Frames, the same real table reused
+            // for Blupi's Clear1 death-cause animation), NOT an ascending
+            // range from 40; also had the wrong divisor (6 instead of the
+            // real Config::ScaleDiv(1)==1).
+            case ObjectType.ObjectType37: return kClear[p % 70];
+            // Fixed 2026-07-14 (plan.md VISUAL-012): was a wrong "166 +
+            // ascending" arithmetic formula; the real table_tresortrack is
+            // an oscillating shimmer (see kTresorTrack above), and the real
+            // divisor is Config::ScaleDiv(1)==1, not 6.
+            case ObjectType.ObjectType39: return kTresorTrack[p % 11];
+            // Fixed 2026-07-14 (plan.md VISUAL-014/015): divisor was 6, real
+            // is Config::ScaleDiv(2)==2 at this build's 20Hz reference rate
+            // (Tables.cpp:table_invertstart/table_invertstop, confirmed via
+            // direct source read); ObjectType42 also wrongly ASCENDED past
+            // 186 (out of the real icon range) instead of matching the
+            // real table's exact reverse order (186 down to 179).
+            case ObjectType.ObjectType41: return 179 + (p / 2) % 8;
+            case ObjectType.ObjectType42: return 186 - (p / 2) % 8;
+            case ObjectType.ObjectType56: return kDynamiteFuse[p % 100];
+            // Fixed 2026-07-14 (plan.md VISUAL-011-adjacent, Shield/Power
+            // magic trail): the real table only reaches 288 (see
+            // kShieldTrack above), not the previously-assumed 293 -- it
+            // fits the sheet fine, so the full 20-frame animation is now
+            // modeled instead of a static first-frame return.
+            case ObjectType.ObjectType57: return kShieldTrack[p % 20];
+            // Fixed 2026-07-20 -- real table_follow2 (Tables.cpp:1539) is
+            // {256,258,260,262,264} (step of 2), not the previous
+            // consecutive-step-of-1 assumption; also had the wrong divisor
+            // (6 instead of the real Config::ScaleDiv(1)==1).
+            case ObjectType.ObjectType97: return kFollow2[p % 5];
+            // object-m.png-sourced Category B types (2026-07-09) -- these
+            // are NOT element.png icons; GetElementIconUv() would compute
+            // the wrong UV rect for them. The icon numbers below are only
+            // meaningful when looked up via TileAtlas::GetTileUv()
+            // (object-m.png's 440-icon grid) -- see IsObjectMPngSourced()
+            // and GalaxyEggbertGame.cpp's dedicated dispatch, mirroring
+            // the existing IsUniformCubeObject() precedent.
+            // Fixed 2026-07-20 -- wrong divisor (missing entirely, i.e. 1,
+            // instead of the real Config::ScaleDiv(2)==2, Decor.cpp:8607/
+            // 8619/8625) for ObjectType14/15/35 -- the arrays themselves
+            // were already correct, only the pacing was 2x too fast.
+            case ObjectType.ObjectType14: return kPlouf[(p / 2) % 7];
+            case ObjectType.ObjectType15: return kBlup[(p / 2) % 20];
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(2)==2, Decor.cpp:8359-8363); table_charge
+            // (Tables.cpp:1742) is a plain ascending range, so only the
+            // divisor needed fixing, matching ObjectType36/41's own
+            // already-documented category above.
+            case ObjectType.ObjectType31: return 238 + (p / 2) % 6;
+            case ObjectType.ObjectType35: return kTiplouf[(p / 2) % 3];
+            // The clay bridge's crumble (Tables::table_bridge, Decor.cpp:8540-8562): its cell shows
+            // 364-366 itself; the object draws the falling pieces 367-372 (ticks 16-27, and back
+            // 140-155) in that cell, where the grid holds air, and nothing otherwise (OR-0031: it
+            // was icon 365 always, a cell over the bridge: a lump of clay over it).
+            case ObjectType.ObjectType52:
+            if (p >= 16 && p < 28) return 367 + (p - 16) / 2;
+            if (p >= 140 && p < 152) return 372 - (p - 140) / 2;
+            return -1;
+            case ObjectType.ObjectType1:  return 29;
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(2)==2, Decor.cpp:8202-8210); both are plain
+            // ascending ranges, only the divisor needed fixing.
+            case ObjectType.ObjectType2:  return 12 + (p / 2) % 9;
+            case ObjectType.ObjectType3:  return 48 + (p / 2) % 9;
+            case ObjectType.ObjectType4:  return kBulldozer[(p / 9) % 8];
+            case ObjectType.ObjectType12: return 32;
+            case ObjectType.ObjectType13: return 68;
+            // Fixed 2026-07-20 -- wrong divisor (3 instead of the real
+            // Config::ScaleDiv(1)==1, Decor.cpp:8212-8216); a plain
+            // ascending range, only the divisor needed fixing.
+            case ObjectType.ObjectType16: return 69 + p % 9;
+            case ObjectType.ObjectType17: return kFish[(p / 6) % 8];
+            case ObjectType.ObjectType20: return kBird[(p / 6) % 8];
+            case ObjectType.ObjectType30: return 178;
+            case ObjectType.ObjectType33: return kBlupit[(p / 6) % 8];
+            // ObjectType5/6/7's real divisors (Decor.cpp: ScaleDiv(3), ScaleDiv(4),
+            // ScaleDiv(3) respectively) were mistranscribed as 9/12/9 (each real
+            // value x3) -- fixed 2026-07-10, reported live as "truhla" (the
+            // ObjectType5 treasure chest) animating 3x too slowly.
+            // Fixed 2026-07-20 -- off-by-one at the wave's reversal point:
+            // real Decor.cpp:8297-8307 is `icon = q<11 ? q%11 : 11-q%11`
+            // (q = phase/ScaleDiv(3)%22), which peaks at icon 11 (not 10)
+            // when q==11, then descends to icon 1 (not 0) at q==21 before
+            // wrapping -- an asymmetric 0..11..1 triangle, not the smooth
+            // symmetric 0..10..0 wave this case previously computed.
+            case ObjectType.ObjectType5: { int q = (p / 3) % 22; return (q < 11) ? q : (22 - q); }
+            case ObjectType.ObjectType6:  return 21 + (p / 4) % 8;
+            case ObjectType.ObjectType7:  return 29 + (p / 3) % 8;
+            // Fixed 2026-07-20 -- wrong divisor (9 instead of the real
+            // Config::ScaleDiv(3)==3, Decor.cpp:8319-8337) for the 4 key
+            // types below -- the arrays themselves were already correct.
+            case ObjectType.ObjectType49: return kCle1[(p / 3) % 12];
+            case ObjectType.ObjectType50: return kCle2[(p / 3) % 12];
+            case ObjectType.ObjectType51: return kCle3[(p / 3) % 12];
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(2)==2, Decor.cpp:8344-8348); real
+            // table_shield also has 16 entries, not 8 (see kShield above).
+            case ObjectType.ObjectType25: return kShield[(p / 2) % 16];
+            case ObjectType.ObjectType19: return 89;
+            case ObjectType.ObjectType46: return 208;
+            case ObjectType.ObjectType55: return 252;
+            // Fixed 2026-07-20 -- same wrong-divisor bug as ObjectType49-51
+            // above (9 instead of the real Config::ScaleDiv(3)==3,
+            // Decor.cpp:8319-8322).
+            case ObjectType.ObjectType21: return kCleGeneric[(p / 3) % 12];
+            // Fixed 2026-07-20 -- wrong divisor (3 instead of the real
+            // Config::ScaleDiv(1)==1, Decor.cpp:8339-8343).
+            case ObjectType.ObjectType24: return kSkate[p % 34];
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(2)==2, Decor.cpp:8349-8353).
+            case ObjectType.ObjectType26: return kPower[(p / 2) % 8];
+            // Fixed 2026-07-20 -- wrong divisor (4 instead of the real
+            // Config::ScaleDiv(2)==2, Decor.cpp:8354-8358).
+            case ObjectType.ObjectType40: return kInvert[(p / 2) % 20];
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(1)==1, Decor.cpp:8193-8200) for both
+            // caterpillar-track types.
+            case ObjectType.ObjectType47: return kChenille[p % 6];
+            case ObjectType.ObjectType48: return kChenillei[p % 6];
+            case ObjectType.ObjectType32: return kBlupihLeft[(p / 6) % 8];
+            case ObjectType.ObjectType44: return kGuepeLeft[(p / 6) % 6];
+            case ObjectType.ObjectType54: return kCreature[(p / 6) % 8];
+            // Fixed 2026-07-20 -- wrong divisor (3 instead of the real
+            // Config::ScaleDiv(1)==1, Decor.cpp:8217-8221).
+            case ObjectType.ObjectType96: return kFollow1[p % 26];
+
+            // explo.png-sourced Category B types (2026-07-09) -- explosions/
+            // visual effects, 100-icon grid (0-99). Icon numbers are only
+            // meaningful via GetExploIconUv() -- see IsExploPngSourced().
+            // 53/92 return their first-frame icon only (documented frame
+            // count would exceed the 100-icon grid under a naive
+            // consecutive-icon assumption, same reasoning as 56/57/52
+            // above); 98 cycles normally (90+9=99 fits exactly); 99/100
+            // also return their first REAL-frame icon only (both have real
+            // leading invisible ticks in mobile-eggbert that a static
+            // return can't represent -- see GetObjIcon's header comment).
+            // Fixed 2026-07-14 (plan.md VISUAL-008, dynamite-blast flash):
+            // wrong divisor (6 instead of the real Config::ScaleDiv(1)==1)
+            // and wrong ascending-arithmetic assumption -- real
+            // table_explo1 bounces back and forth (see kExplo1 above).
+            case ObjectType.ObjectType8:   return kExplo1[p % 39];
+            // Fixed 2026-07-14 (plan.md VISUAL-008, follower-blocked-path
+            // debris flash): wrong divisor (6 instead of the real
+            // `Config::ScaleDiv(1)==1`) and wrong ascending-arithmetic
+            // assumption -- real table_explo2 has real `-1` blank-frame
+            // sentinels interspersed throughout (see kExplo2 above).
+            case ObjectType.ObjectType9:   return kExplo2[p % 20];
+            // Fixed 2026-07-14 (plan.md VISUAL-008, fish/bird explosion
+            // flash): wrong divisor (6 instead of the real
+            // `Config::ScaleDiv(1)==1`) and wrong ascending-arithmetic
+            // assumption -- real table_explo3 oscillates (see kExplo3
+            // above).
+            case ObjectType.ObjectType10:  return kExplo3[p % 20];
+            // Fixed 2026-07-14 (plan.md VISUAL-008-adjacent, the Fan-hit
+            // shockwave completing CAM-009's BigShake): wrong divisor (6
+            // instead of the real Config::ScaleDiv(1)==1) and wrong
+            // ascending-arithmetic assumption -- real table_explo4 jumps
+            // non-monotonically (see kExplo4 above).
+            case ObjectType.ObjectType11:  return kExplo4[p % 9];
+            // Fixed 2026-07-20 (VISUAL-021) -- the "45 frames would exceed
+            // the sheet" reasoning this case used to have was based on a
+            // wrong naive-ascending-range assumption, same category of bug
+            // as kExplo1-4/kTresorTrack above: the real table_tentacule
+            // (Tables.cpp:1457-1464) oscillates within icons 70-86 (rise,
+            // -1 blank at the peak, descend through full extension, -1
+            // blank fully retracted) -- it never leaves explo.png's valid
+            // 0-99 range, so the sheet-size concern was never real for
+            // this type. The renderer's existing -1-skip support (already
+            // used by kExplo2/kExplo7 above) handles the 2 blank frames.
+            // Two ticks a frame (`phase / ScaleDiv(2)`, Decor.cpp:8535; BD-0054).
+            case ObjectType.ObjectType53:  return kTentacule[(p / 2) % 45];
+            // Fixed 2026-07-16 -- exact table_explo5 transcription (see kExplo5 above), same
+            // wrong-divisor bug as every other explo case here.
+            case ObjectType.ObjectType90:  return kExplo5[p % 12];
+            // Fixed 2026-07-16 -- exact table_explo6 transcription (see kExplo6 above).
+            case ObjectType.ObjectType91:  return kExplo6[p % 6];
+            // Fixed 2026-07-14 (plan.md VISUAL-010, teleporter arc): the
+            // real table_explo7 stays within icons 60-65 (see kExplo7
+            // above), well within the sheet -- the previous "would exceed
+            // the sheet" assumption was based on a wrong naive-ascending
+            // guess, same mistake as ObjectType57's own fix.
+            case ObjectType.ObjectType92:  return kExplo7[p % 128];
+            // Fixed 2026-07-16 -- exact table_explo8 transcription (see kExplo8 above).
+            case ObjectType.ObjectType93:  return kExplo8[p % 5];
+            // Fixed 2026-07-14 (plan.md VISUAL-009, bullet-splat effect):
+            // wrong divisor (6 instead of the real `Config::ScaleDiv(1)==1`)
+            // -- real `table_sploutch1` is a plain ascending range (90..99),
+            // so only the divisor needed fixing.
+            case ObjectType.ObjectType98:  return 90 + p % 10;
+            // Fixed 2026-07-14: previously a static "first real frame"
+            // return -- the real tables (`table_sploutch2/3`) are now
+            // transcribed verbatim (see kSploutch2/3 below) and fully
+            // animated, including their real leading `-1` "invisible frame"
+            // delay (3 ticks for 99, 8 for 100) -- the renderer skips
+            // drawing this tick when the icon is negative (see
+            // GalaxyEggbertGame.cpp's explo.png billboard pass).
+            case ObjectType.ObjectType99:  return kSploutch2[p % 13];
+            case ObjectType.ObjectType100: return kSploutch3[p % 18];
+
+            // blupi.png/blupi1.png-sourced Blupi-skin types (2026-07-09) --
+            // 340-icon grid (0-339). Icon numbers are only meaningful via
+            // GetBlupiIconUv() -- see IsBlupiPngSourced()/UsesBlupi1Texture().
+            // Fixed 2026-07-20 -- wrong divisor (6 instead of the real
+            // Config::ScaleDiv(1)==1, Decor.cpp:8227-8246); a plain
+            // ascending range, only the divisor needed fixing (the
+            // animation was playing 6x too slowly).
+            case ObjectType.ObjectType200: return 257 + p % 6;
+            case ObjectType.ObjectType201: return 257 + p % 6;
+            case ObjectType.ObjectType202: return 257 + p % 6;
+            case ObjectType.ObjectType203: return 257 + p % 6;
+
+            // ObjectType38 (electric arc, 2026-07-09) -- now animated with
+            // real per-instance phase (MobileObjSpec::phase,
+            // WorldRuntime::Update()): returns the real table_electro
+            // icon for whichever channel is active at this tick (icon 266/
+            // 267 while p%90<30 on blupi1.png, 40-47 afterward on
+            // element.png) -- see IsBlupiPngSourcedAtPhase() below for the
+            // matching per-instance channel dispatch used by the renderer.
+            case ObjectType.ObjectType38:  return kElectro[p % 90];
+            default:                       return 0;
+        }
+    }
+
+    public static int GetObjIcon(ObjectType type, int phase)
+    {
+        return ResolveObjectVisual(type, phase).Icon;
+    }
+
+    public static int GetBulldozerIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8628-8668 -- ObjectType4's own 4-state turn/walk
+        // step machine (`patrolStep` here matches its real `step` field
+        // exactly: 1=dwell@start, 2=advance, 3=dwell@end, 4=recede; see
+        // AdvancePatrolStep()'s own comment), NOT the generic phase-indexed
+        // cycle GetObjIcon()'s ObjectType4 case above uses (that one stays,
+        // for callers with no patrol-state context, e.g. the editor
+        // palette). Real direction split is a static per-object property
+        // (posStart.X > posEnd.X, i.e. whether this bulldozer's own patrol
+        // range runs right-to-left), not a per-frame check -- step 1/3's
+        // turn pose always telegraphs the upcoming step 2/4 walk direction.
+        ReadOnlySpan<int> kLeft = [66,66,67,67,66,66,65,65]; // table_bulldozer_left
+        ReadOnlySpan<int> kRight = [58,58,57,57,58,58,59,59]; // table_bulldozer_right
+        ReadOnlySpan<int> kTurnToLeft = [
+            58,59,59,59,60,60,60,61,61,62,
+        62,63,63,64,64,64,65,65,65,66,
+        66,66]; // table_bulldozer_turn2l
+        ReadOnlySpan<int> kTurnToRight = [
+            66,65,65,65,64,64,64,63,63,62,
+        62,61,61,60,60,60,59,59,59,58,
+        58,58]; // table_bulldozer_turn2r
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 22];
+                case 3:  return kTurnToRight[t % 22];
+                case 4:  return kRight[t % 8];
+                default: return kLeft[t % 8]; // step 2 (and any other value, defensively)
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 22];
+            case 3:  return kTurnToLeft[t % 22];
+            case 4:  return kLeft[t % 8];
+            default: return kRight[t % 8]; // step 2
+        }
+    }
+
+    public static int GetFishIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8670-8711, ObjectType17 (ENEMY-016) -- same
+        // 4-state turn/walk shape as GetBulldozerIcon() above, real
+        // table_poisson_left/right/turn2l/turn2r (Tables.cpp:1212-1236).
+        ReadOnlySpan<int> kLeft = [82,82,81,81,82,82,83,83];
+        ReadOnlySpan<int> kRight = [79,79,78,78,79,79,80,80];
+        ReadOnlySpan<int> kTurnToLeft = [
+            79,79,80,80,84,84,85,85,86,86,
+        87,87,88,88,83,83,82,82,83,83,
+        88,88,87,87,86,86,85,85,84,84,
+        79,79,79,79,80,80,84,84,85,85,
+        86,86,87,87,88,88,83,83];
+        ReadOnlySpan<int> kTurnToRight = [
+            82,82,83,83,88,88,87,87,86,86,
+        85,85,84,84,79,79,79,79,80,80,
+        84,84,85,85,86,86,87,87,88,88,
+        83,83,82,82,83,83,88,88,87,87,
+        86,86,85,85,84,84,79,79];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 48];
+                case 3:  return kTurnToRight[t % 48];
+                case 4:  return kRight[t % 8];
+                default: return kLeft[t % 8]; // step 2
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 48];
+            case 3:  return kTurnToLeft[t % 48];
+            case 4:  return kLeft[t % 8];
+            default: return kRight[t % 8]; // step 2
+        }
+    }
+
+    public static int GetBirdIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8712-8753, ObjectType20 (ENEMY-018) -- same shape
+        // again, real table_oiseau_left/right/turn2l/turn2r
+        // (Tables.cpp:1243-1254).
+        ReadOnlySpan<int> kLeft = [98,99,100,101,102,103,104,105];
+        ReadOnlySpan<int> kRight = [90,91,92,93,94,95,96,97];
+        ReadOnlySpan<int> kTurnToLeft = [106,107,108,109,110,111,112,113,105,105];
+        ReadOnlySpan<int> kTurnToRight = [114,115,116,117,118,119,120,121,97,97];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 10];
+                case 3:  return kTurnToRight[t % 10];
+                case 4:  return kRight[t % 8];
+                default: return kLeft[t % 8]; // step 2
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 10];
+            case 3:  return kTurnToLeft[t % 10];
+            case 4:  return kLeft[t % 8];
+            default: return kRight[t % 8]; // step 2
+        }
+    }
+
+    public static int GetWaspIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8754-8795, ObjectType44 (ENEMY-024) -- same shape
+        // again, real table_guepe_left/right/turn2l/turn2r
+        // (Tables.cpp:1261-1270). This is the patrol/idle animation only --
+        // unrelated to the already-implemented balloon-transform hazard
+        // interaction (TriggerBalloon()), which is a separate real mechanic.
+        ReadOnlySpan<int> kLeft = [195,196,197,198,197,196];
+        ReadOnlySpan<int> kRight = [199,200,201,202,201,200];
+        ReadOnlySpan<int> kTurnToLeft = [207,206,205,204,203];
+        ReadOnlySpan<int> kTurnToRight = [203,204,205,206,207];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 5];
+                case 3:  return kTurnToRight[t % 5];
+                case 4:  return kRight[t % 6];
+                default: return kLeft[t % 6]; // step 2
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 5];
+            case 3:  return kTurnToLeft[t % 5];
+            case 4:  return kLeft[t % 6];
+            default: return kRight[t % 6]; // step 2
+        }
+    }
+
+    public static int GetCreatureIcon(int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8796-8837, ObjectType54 (ENEMY-026) -- same 4-state
+        // step machine, but the real table_creature_left/right are BYTE-
+        // IDENTICAL (Tables.cpp:1278-1282, confirmed directly) and both
+        // turn steps (1 and 3) use the SAME single table_creature_turn2
+        // (Tables.cpp:1289-1307) regardless of direction -- so, unlike the
+        // 3 functions above, there is genuinely no direction parameter to
+        // take here; the real data itself has no left/right distinction
+        // for this type. It has no taunt of its own: the one near it is
+        // Blupi's (Mockeryp, MockeryDetect, BD-0044).
+        ReadOnlySpan<int> kWalk = [247,248,249,250,251,250,249,248];
+        ReadOnlySpan<int> kTurn = [
+            244,244,244,244,244,244,244,244,243,243,
+        242,242,242,242,242,242,242,242,243,243,
+        244,244,245,245,246,246,246,246,246,246,
+        246,246,245,245,244,244,243,243,242,242,
+        242,242,242,242,243,243,244,244,245,245,
+        246,246,246,246,246,246,245,245,244,244,
+        243,243,242,242,242,242,243,243,244,244,
+        245,245,246,246,246,246,245,245,244,244,
+        243,243,242,242,243,243,244,244,245,245,
+        246,246,245,245,244,244,243,243,242,242,
+        242,242,243,243,244,244,245,245,246,246,
+        246,246,245,245,244,244,243,243,242,242,
+        242,242,242,242,243,243,244,244,245,245,
+        246,246,246,246,246,246,245,245,244,244,
+        244,244,244,244,244,244,244,244,244,244,
+        244,244];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        switch (patrolStep)
+        {
+            case 1:
+            case 3:  return kTurn[t % 152];
+            default: return kWalk[t % 8]; // step 2/4 (identical either direction)
+        }
+    }
+
+    public static int GetBlupihIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8838-8887, ObjectType32 (ENEMY-041) -- same shape
+        // as GetBulldozerIcon()/GetFishIcon()/GetBirdIcon()/GetWaspIcon(),
+        // real table_blupih_left/right/turn2l/turn2r (Tables.cpp:1314-1333).
+        // The real projectile-fire trigger at the same site (step 1 or 3,
+        // time==ScaleTime(21)) is a SEPARATE, already-implemented mechanic
+        // (ENEMY-022) -- this function only ports the icon selection.
+        ReadOnlySpan<int> kLeft = [66,67,68,67,66,69,70,69];
+        ReadOnlySpan<int> kRight = [61,62,63,62,61,64,65,64];
+        ReadOnlySpan<int> kTurnToLeft = [
+            71,71,72,72,73,73,74,74,75,75,
+        68,68,275,275,271,271,271,271,272,272,
+        273,273,273,273,275,275];
+        ReadOnlySpan<int> kTurnToRight = [
+            75,75,74,74,73,73,72,72,71,71,
+        63,63,274,274,271,271,271,271,272,272,
+        273,273,273,273,274,274];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 26];
+                case 3:  return kTurnToRight[t % 26];
+                case 4:  return kRight[t % 8];
+                default: return kLeft[t % 8]; // step 2
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 26];
+            case 3:  return kTurnToLeft[t % 26];
+            case 4:  return kLeft[t % 8];
+            default: return kRight[t % 8]; // step 2
+        }
+    }
+
+    public static int GetBlupitIcon(bool patrolGoesLeftFromStart, int patrolStep, int patrolTimeTicks)
+    {
+        // Real Decor.cpp:8888-8931 (continues past the read window above,
+        // same shape confirmed), ObjectType33 (ENEMY-042) -- real
+        // table_blupit_left/right/turn2l/turn2r (Tables.cpp:1340-1360). The
+        // real projectile-fire trigger at this site is ENEMY-020, already
+        // implemented separately.
+        ReadOnlySpan<int> kLeft = [249,249,250,250,249,249,248,248];
+        ReadOnlySpan<int> kRight = [238,238,237,237,238,238,239,239];
+        ReadOnlySpan<int> kTurnToLeft = [
+            238,238,251,251,238,238,238,239,240,241,
+        242,243,244,245,246,247,248,249,249,249,
+        252,252,249,249];
+        ReadOnlySpan<int> kTurnToRight = [
+            249,249,252,252,249,249,249,248,247,246,
+        245,244,243,242,241,240,239,238,238,238,
+        251,251,238,238];
+
+        int t = patrolTimeTicks < 0 ? 0 : patrolTimeTicks;
+        if (patrolGoesLeftFromStart)
+        {
+            switch (patrolStep)
+            {
+                case 1:  return kTurnToLeft[t % 24];
+                case 3:  return kTurnToRight[t % 24];
+                case 4:  return kRight[t % 8];
+                default: return kLeft[t % 8]; // step 2
+            }
+        }
+        switch (patrolStep)
+        {
+            case 1:  return kTurnToRight[t % 24];
+            case 3:  return kTurnToLeft[t % 24];
+            case 4:  return kLeft[t % 8];
+            default: return kRight[t % 8]; // step 2
+        }
+    }
+
+    public static bool IsUniformCubeObject(ObjectType type)
+    {
+        return GetObjectDefinition(type).RenderMode == ObjectRenderMode.SolidCube;
+    }
+
+    public static bool IsObjectMPngSourced(ObjectType type)
+    {
+        var definition = GetObjectDefinition(type);
+        return definition.RenderMode == ObjectRenderMode.Billboard &&
+            definition.TextureSource == ObjectTextureSource.ObjectM;
+    }
+
+    public static ObjectIconUv GetElementIconUv(int icon)
+    {
+        const int kTilePx = 60;
+        const int kCols = 10;
+        const float kSheetW = 600.0f;
+        const float kSheetH = 1740.0f;
+        int col = icon % kCols;
+        int row = icon / kCols;
+        float u0 = (float)(col * kTilePx) / kSheetW;
+        float v0 = (float)(row * kTilePx) / kSheetH;
+        float u1 = (float)(col * kTilePx + kTilePx) / kSheetW;
+        float v1 = (float)(row * kTilePx + kTilePx) / kSheetH;
+        return new ObjectIconUv(u0, v0, u1, v1);
+    }
+
+    public static bool IsExploPngSourced(ObjectType type)
+    {
+        return GetObjectDefinition(type).TextureSource == ObjectTextureSource.Explo;
+    }
+
+    public static ObjectIconUv GetExploIconUv(int icon)
+    {
+        const int kTilePx = 144;
+        const int kCols = 10;
+        const float kSheetW = 1440.0f;
+        const float kSheetH = 1440.0f;
+        int col = icon % kCols;
+        int row = icon / kCols;
+        float u0 = (float)(col * kTilePx) / kSheetW;
+        float v0 = (float)(row * kTilePx) / kSheetH;
+        float u1 = (float)(col * kTilePx + kTilePx) / kSheetW;
+        float v1 = (float)(row * kTilePx + kTilePx) / kSheetH;
+        return new ObjectIconUv(u0, v0, u1, v1);
+    }
+
+    public static ObjectIconUv GetBigDecorIconUv(int icon)
+    {
+        return GetExploIconUv(icon);
+    }
+
+    public static bool IsBlupiPngSourced(ObjectType type)
+    {
+        var source = GetObjectDefinition(type).TextureSource;
+        return source == ObjectTextureSource.Blupi ||
+            source == ObjectTextureSource.Blupi1 ||
+            source == ObjectTextureSource.PhaseDependent;
+    }
+
+    public static bool UsesBlupi1Texture(ObjectType type)
+    {
+        var source = GetObjectDefinition(type).TextureSource;
+        return source == ObjectTextureSource.Blupi1 ||
+            source == ObjectTextureSource.PhaseDependent;
+    }
+
+    public static bool IsBlupiPngSourcedAtPhase(ObjectType type, int phase)
+    {
+        var source = ResolveObjectVisual(type, phase).TextureSource;
+        return source == ObjectTextureSource.Blupi ||
+            source == ObjectTextureSource.Blupi1;
+    }
+
+    public static ObjectIconUv GetBlupiIconUv(int icon)
+    {
+        const int kTilePx = 60;
+        const int kCols = 10;
+        const float kSheetW = 600.0f;
+        const float kSheetH = 2040.0f;
+        int col = icon % kCols;
+        int row = icon / kCols;
+        float u0 = (float)(col * kTilePx) / kSheetW;
+        float v0 = (float)(row * kTilePx) / kSheetH;
+        float u1 = (float)(col * kTilePx + kTilePx) / kSheetW;
+        float v1 = (float)(row * kTilePx + kTilePx) / kSheetH;
+        return new ObjectIconUv(u0, v0, u1, v1);
+    }
+}
