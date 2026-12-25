@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The world format, the definitions and the simulation: no framework, no graphics. -->
+  <PropertyGroup>
+    <RootNamespace>GalaxyEggbert</RootNamespace>
+  </PropertyGroup>
+</Project>
