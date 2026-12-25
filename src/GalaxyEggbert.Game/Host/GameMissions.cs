@@ -148,7 +148,7 @@ public sealed partial class GalaxyEggbertGame
             var x = (ushort)sign.X;
             var y = (ushort)sign.Y;
             var z = (ushort)sign.Z;
-            terrain.SetBlock(x, y, z, new Block((ushort)
+            terrain.SetBlock(x, y, z, Block.Make((ushort)
                 HubDoors.CompletedWorldSignIcon(terrain.GetBlock(x, y, z).Type)));
         }
         HubArrival? arrival = null;
