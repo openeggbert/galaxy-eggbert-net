@@ -49,7 +49,7 @@ public sealed class WorldRenderer : IDisposable
     private static void SetCamera(BasicEffect effect, in SceneCamera camera)
     {
         effect.View = camera.View;
-        effect.Projection = camera.Projection;
+        effect.Projection = PixelCentre.Apply(camera.Projection, effect.GraphicsDevice);
         effect.World = Matrix.Identity;
     }
 
@@ -197,7 +197,7 @@ public sealed class WorldRenderer : IDisposable
         device.RasterizerState = model.Cull == SceneCull.Clockwise ? RasterizerState.CullClockwise : RasterizerState.CullCounterClockwise;
         effect.World = model.World;
         effect.View = frame.Camera.View;
-        effect.Projection = frame.Camera.Projection;
+        effect.Projection = PixelCentre.Apply(frame.Camera.Projection, device);
         effect.SetBoneTransforms(m_bones);
         if (model.Translucent)
         {

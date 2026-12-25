@@ -22,6 +22,14 @@ public sealed class ResumeInput
     public bool AccelValid, AccelReset;
     public float AccelY;
 
+    public ResumeInput Clone()
+    {
+        var copy = (ResumeInput)MemberwiseClone();
+        copy.Keys = [.. Keys];
+        copy.Touches = [.. Touches];
+        return copy;
+    }
+
     public bool Same(ResumeInput o) =>
         MouseX == o.MouseX && MouseY == o.MouseY && Wheel == o.Wheel && Buttons == o.Buttons && ViewportWidth == o.ViewportWidth &&
         ViewportHeight == o.ViewportHeight && TouchControlsEnabled == o.TouchControlsEnabled && CheatLetter == o.CheatLetter &&

@@ -26,7 +26,7 @@ TYPES = [
     (r'(?:std::)?uint64_t', 'ulong'), (r'(?:std::)?int64_t', 'long'), (r'std::size_t', 'int'),
     (r'std::ptrdiff_t', 'int'), (r'\bunsigned char\b', 'byte'), (r'\bunsigned int\b', 'uint'), (r'\bunsigned\b', 'uint'),
     (r'std::array<float, ?2>', 'Float2'), (r'std::array<float, ?3>', 'Float3'), (r'std::array<float, ?4>', 'Float4'),
-    (r'std::unique_ptr<([^<>]+)>', r'\1'), (r'std::shared_ptr<([^<>]+)>', r'\1'),
+    (r'\blong long\b', 'long'), (r'std::unique_ptr<([^<>]+)>', r'\1'), (r'std::shared_ptr<([^<>]+)>', r'\1'),
     (r'std::numbers::pi_v<float>', 'MathF.PI'),
     (r'std::numeric_limits<float>::infinity\(\)', 'float.PositiveInfinity'),
     (r'std::numeric_limits<float>::max\(\)', 'float.MaxValue'),
@@ -164,7 +164,25 @@ class Converter:
         s = re.sub(r'(?<![\w.>])(?<!new )(Vector[234]|Color|Quaternion|Rectangle|BoundingSphere|BoundingBox|BoundingFrustum|VertexPositionColor)\(', r'new \1(', s)
         # members
         s = re.sub(r'\.push_back\(', '.Add(', s)
-        s = re.sub(r'\.emplace_back\(', '.Add(new(', s)
+        while '.emplace_back(' in s:
+            i = s.index('.emplace_back(')
+            j = i + len('.emplace_back(')
+            e = close(s, j - 1)
+            inner = s[j:e - 1]
+            s = s[:i] + '.Add(' + (inner if len(split_args(inner)) == 1 else f'new({inner})') + ')' + s[e:]
+        s = re.sub(r'\(void\)\s*(?=\w)', '_ = ', s)
+        s = re.sub(r'(?m)^(\s*)_ = \w+;$', r'\1', s)
+        s = re.sub(r'\bstd::chrono::steady_clock::now\(\)', 'Clock.Now', s)
+        s = re.sub(r'\bstd::chrono::steady_clock::time_point(?: ?\{\})', '0.0', s)
+        s = re.sub(r'\bstd::chrono::steady_clock::time_point', 'double', s)
+        s = re.sub(r'catch \(const std::exception& (\w+)\)', r'catch (Exception \1)', s)
+        s = re.sub(r'(?m)^(\s*)Texture2D (\w+)\(', r'\1Texture2D \2 = new(', s)
+        s = re.sub(r'(?m)^(\s*)(List<[^;=()]+>) (\w+)\((?!\))([^;]*)\);', r'\1\2 \3 = Std.Filled(\4);', s)
+        s = re.sub(r'\bstd::istringstream (\w+)\(([^;]*)\);', r'var \1 = new TextScanner(\2);', s).replace(', std::ios::in | std::ios::binary);', ');')
+        s = re.sub(r'\b(?:const )?string (\w+)\((?!\))([^;]*)\);', r'string \1 = \2;', s)
+        for m in reversed(list(re.finditer(r'(?<![\w.])string\(', s))):  # std::string(a ? "b" : "c")
+            if '?' in s[m.end():close(s, m.end() - 1)]:
+                s = s[:m.start()] + s[m.end() - 1:]
         s = re.sub(r'!([\w.\[\]]+)\.empty\(\)', r'(\1.Count != 0)', s)
         s = re.sub(r'\.empty\(\)', '.Count == 0', s)
         s = re.sub(r'\.back\(\)', '[^1]', s)
@@ -194,12 +212,12 @@ class Converter:
         s = re.sub(r'\b(?:inline |static )*constexpr (?=(?:int|float|ushort|byte|uint|double|bool|short|ulong|string) )', 'const ', s)
         s = re.sub(r'\b(?:inline |static )*constexpr ', '', s)
         s = re.sub(r'\bfor \((?:const )?auto ?&?&? ?\[([^\]]+)\] : ', r'foreach (var (\1) in ', s)
-        s = re.sub(r'\bfor \((?:const )?auto ?[&*]* ?(\w+) ?: ?', r'foreach (var \1 in ', s)
+        s = re.sub(r'\bfor \((?:const )?auto ?[&*]* ?(@?\w+) ?: ?', r'foreach (var \1 in ', s)
         s = re.sub(r'\bfor \((?:const )?([\w.<>\[\]?]+) ?[&*]* ?(\w+) ?: ?', r'foreach (\1 \2 in ', s)
         s = re.sub(r'(foreach \(\w+ \w+ in )\{([^{}]*)\}\)', r'\1(@[])[\2])', s)
         s = re.sub(r'foreach \((\w+) (\w+) in \(@', r'foreach (\1 \2 in (\1', s)
         s = re.sub(r'\b(?:static )?(?:const )?auto ?[&*]? ?\[([^\]]+)\] = ', r'var (\1) = ', s)
-        s = re.sub(r'\b(?:static )?(?:const )?auto ?[&*]? ?(\w+)(?= ?=)', r'var \1', s)
+        s = re.sub(r'\b(?:static )?(?:const )?auto(?:(?= )|(?=[&*])) ?[&*]? ?(@?\w+)(?= ?=)', r'var \1', s)
         # const locals (not C# constants: their values are computed)
         s = re.sub(r'(?<![\w.])const (?=(?:\w+|\w+<[^<>;]+>|\w+\[\])\?? ?[&*]? ?@?\w+ ?= ?)(?!(?:int|float|ushort|byte|uint|double|bool|short|ulong|string) k[A-Z])', '', s)
         s = re.sub(r'(?<![\w.])(const )?([A-Z]\w*) ?[&*] ?(\w+ ?= ?)', r'\2 \3', s)
@@ -426,6 +444,9 @@ class Converter:
                     i = end
                     continue
             # a declaration
+            if semi < 0:
+                print('left over:', s[i:i + 300], file=sys.stderr)
+                break
             if br >= 0 and (semi < 0 or br < semi):
                 end = close(s, br, '{', '}')
                 end = s.index(';', end) + 1
@@ -440,6 +461,9 @@ class Converter:
                 decl = re.sub(r'^thread_local (?:const )?', '[System.ThreadStatic] ', decl)
                 c = self.code(decl).replace('ReadOnlySpan<int> ', 'int[] ').replace('ReadOnlySpan<float> ', 'float[] ').replace('ReadOnlySpan<ushort> ', 'ushort[] ')
                 c = re.sub(r'^inline ', '', c)
+                if not c.strip():
+                    i = end
+                    continue
                 kind = 'private ' if re.match(r'const |\[', c) else 'private static readonly '
                 out += re.sub(r'^\[System.ThreadStatic\] ', '[System.ThreadStatic] private static ', c) if c[0] == '[' else kind + c
             i = end
@@ -478,6 +502,36 @@ def reindent(s, base=1):
     return '\n'.join(out)
 
 
+def preprocess(text):
+    """Keeps the desktop's branches of #if ... #else ... #endif (Linux; the port asks the system at run time)."""
+    out, stack = [], []
+    for line in text.split('\n'):
+        m = re.match(r'\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)', line)
+        if not m:
+            if all(kept for kept, _ in stack) and not re.match(r'\s*#\s*(define|undef|pragma|error)\b', line):
+                out.append(line)
+            continue
+        word, rest = m.group(1), re.sub(r'//.*', '', m.group(2)).strip()
+        if word in ('ifdef', 'ifndef'):
+            rest = ('!' if word == 'ifndef' else '') + f'defined({rest})'
+            word = 'if'
+        if word in ('if', 'elif'):
+            e = re.sub(r'defined\s*\(?\s*(\w+)\s*\)?', lambda q: str(q.group(1) in ('__linux__', '__unix__')), rest)
+            e = re.sub(r'!(?!=)', ' not ', e.replace('&&', ' and ').replace('||', ' or '))
+            value = bool(eval(re.sub(r'\b(?!True\b|False\b|and\b|or\b|not\b)[A-Za-z_]\w*', '0', e)))
+        if word == 'if':
+            stack.append((value, value))
+        elif word == 'elif':
+            _, taken = stack.pop()
+            stack.append((value and not taken, value or taken))
+        elif word == 'else':
+            _, taken = stack.pop()
+            stack.append((not taken, True))
+        else:
+            stack.pop()
+    return '\n'.join(out)
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--class', dest='cls', required=True)
@@ -485,14 +539,17 @@ def main():
     a.add_argument('--static', action='store_true', help='free functions: a static class')
     a.add_argument('--xna', action='store_true', help='with the framework and the engine layer')
     a.add_argument('--classes', default='', help='structs that become classes, comma separated')
+    a.add_argument('--declared', default='', help='a header read for its signatures only: the output is a partial class')
     a.add_argument('--out', required=True)
     a.add_argument('files', nargs='+')
     o = a.parse_args()
     c = Converter()
     c.classes = set(o.classes.split(','))
     body = ''
+    if o.declared:
+        c.header(preprocess(open(o.declared).read()), o.cls)
     for f in o.files:
-        text = open(f).read()
+        text = preprocess(open(f).read())
         if f.endswith('.hpp') and not o.static:
             body += c.header(text, o.cls)
         else:
@@ -500,7 +557,9 @@ def main():
     if o.static:
         body = re.sub(r'(?m)^(\s*)private ', r'\1public ', body)
     body = c.show(body)
-    head = f'namespace {o.namespace};\n\npublic {"static" if o.static else "sealed"} class {o.cls}\n{{\n'
+    if o.declared:
+        body = re.sub(r'\b' + o.cls + r'::', '', body)
+    head = f'namespace {o.namespace};\n\npublic {"static" if o.static else "sealed"}{" partial" if o.declared else ""} class {o.cls}\n{{\n'
     usings = 'using System;\nusing System.Collections.Generic;\nusing GalaxyEggbert.Def;\nusing GalaxyEggbert.Worlds;\n'
     if o.xna:
         usings += 'using GalaxyEggbert.Engine;\nusing Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Graphics;\n'

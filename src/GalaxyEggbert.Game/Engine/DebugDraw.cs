@@ -41,7 +41,7 @@ public sealed class DebugDraw
         };
         effect_.World = Matrix.Identity;
         effect_.View = view;
-        effect_.Projection = projection;
+        effect_.Projection = PixelCentre.Apply(projection, device);
         var blend = device.BlendState;
         var depth = device.DepthStencilState;
         var rasterizer = device.RasterizerState;

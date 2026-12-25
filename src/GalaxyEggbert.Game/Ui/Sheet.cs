@@ -51,7 +51,7 @@ public sealed class Sheet : IDisposable
     public void DrawMesh(GraphicsDevice device, MeshData mesh, int viewportW, int viewportH, float alpha)
     {
         Effect.World = Effect.View = Matrix.Identity;
-        Effect.Projection = Matrix.CreateOrthographicOffCenter(0.0f, viewportW, viewportH, 0.0f, 0.0f, 1.0f);
+        Effect.Projection = PixelCentre.Apply(Matrix.CreateOrthographicOffCenter(0.0f, viewportW, viewportH, 0.0f, 0.0f, 1.0f), viewportW, viewportH);
         Effect.Alpha = alpha;
         GpuMesh.Replace(ref mesh_, TexturedMesh.UploadTexturedMesh(device, mesh));
         mesh_!.Draw(device, Effect);

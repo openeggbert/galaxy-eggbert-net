@@ -45,6 +45,7 @@ def arrays(s):
 
 
 s = arrays(s)
+s = re.sub(r'(?m)^(\s*(?:private |public )?(?:Vector[234]|Color|[\w.]*TileAtlas) \w+_?)\{([^{};]*)\};', r'\1 = new(\2);', s)
 s = re.sub(r'(?m)^(\s*(?:private |public )?)([\w.]+) (\w+)\[([\w ]+)\];', r'\1\2[] \3 = new \2[\4];', s)
 s = re.sub(r'(?m)^\s*(?:private |static |readonly |public )*using \w+ = \w+;\n', '', s)
 
@@ -93,6 +94,55 @@ def braced(s):
 
 
 s = braced(s)
+s = re.sub(r'(?<![\w.])Game\.(?=[A-Z])', '', s)
+s = re.sub(r'=> \. [\w.<>]+\*?\s*(?=\{)', '=> ', s)
+s = re.sub(r'(?<![\w.])string ?(?:\{\}|\(\))', '\x05', s)
+s = re.sub(r'catch \(\.\.\.\)', 'catch', s)
+
+# using X = Y; inside a method belongs to the file
+inner_usings = sorted(set(re.findall(r'(?m)^\s+using (\w+) = ([\w.]+);', s)))
+s = re.sub(r'(?m)^\s+using \w+ = [\w.]+;\n', '', s)
+for n, t in inner_usings:
+    if n != t.split('.')[-1] or '.' in t:
+        s = f'using {n} = GalaxyEggbert.Game.{t};\n' + s
+
+
+# if (T* x = expression) is if (expression is { } x)
+def conditions(s):
+    i = 0
+    pat = re.compile(r'\bif \((?:const )?(?:var|[A-Z][\w.<>]*\??|string) (\w+)\s*=(?!=)\s*')
+    while True:
+        m = pat.search(s, i)
+        if not m:
+            return s
+        e = matching(s, s.index('(', m.start()), '(', ')')
+        inner = re.sub(r'\s*\n\s*', ' ', s[m.end():e - 1])
+        i = m.end()
+        if ';' in inner:
+            continue
+        s = s[:m.start()] + f'if ({inner} is {{ }} {m.group(1)})' + s[e:]
+
+
+s = conditions(s)
+
+
+# T{...} where a value stands is new T(...)
+def typed(s):
+    i = 0
+    pat = re.compile(r'(?<=[?:=(,]) ?\s*([A-Z][\w.]*(?:<[\w.<>, ]+>)?) ?\{')
+    while True:
+        m = pat.search(s, i)
+        if not m:
+            return s
+        at = s.index('{', m.start())
+        e = matching(s, at)
+        i = m.end()
+        if ';' in s[at:e]:
+            continue
+        s = s[:m.start(1)] + f'new {m.group(1)}(' + s[at + 1:e - 1] + ')' + s[e:]
+
+
+s = typed(s)
 
 
 # Any other brace where a value stands is new(...); one of lists is [...].

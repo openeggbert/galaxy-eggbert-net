@@ -58,7 +58,7 @@ public static class QuadBatch
         foreach (var q in quads) AppendQuad(mesh, q);
         effect.World = Matrix.Identity;
         effect.View = Matrix.Identity;
-        effect.Projection = Matrix.CreateOrthographicOffCenter(0.0f, viewportW, viewportH, 0.0f, 0.0f, 1.0f);
+        effect.Projection = PixelCentre.Apply(Matrix.CreateOrthographicOffCenter(0.0f, viewportW, viewportH, 0.0f, 0.0f, 1.0f), viewportW, viewportH);
         effect.Alpha = alpha;
         // BasicEffect multiplies its colour by Alpha and the overlays' blend (NonPremultiplied) does so again: the colour is
         // divided by it first.

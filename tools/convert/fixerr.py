@@ -7,7 +7,7 @@ import sys
 
 project, only = sys.argv[1], sys.argv[2:]
 for turn in range(8):
-    out = subprocess.run(['dotnet', 'build', project, '--nologo', '-v', 'q', '-clp:NoSummary'], capture_output=True, text=True).stdout
+    out = subprocess.run(['tools/dotnet3.sh', 'build', project, '-m:3', '--nologo', '-v', 'q', '-clp:NoSummary'], capture_output=True, text=True).stdout
     errors = sorted(set(re.findall(r'(?m)^\s*(/[^(\n]+\.cs)\((\d+),(\d+)\): error (CS\d+): (.*?)(?: \[|$)', out)),
                     key=lambda e: (e[0], -int(e[1]), -int(e[2])))
     files, done = {}, 0
