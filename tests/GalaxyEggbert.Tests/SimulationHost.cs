@@ -33,8 +33,10 @@ internal sealed class SimulationHost
     public int tick;
 
     int stage = 0, stageTicks = 0;
-    int turn = 0, move = 0;
-    bool jump = false, crouch = false, look = false, action = false, fire = false;
+    /// <summary>Sets the keys instead of the script (tools/preview).</summary>
+    public Action? Keys;
+    internal int turn = 0, move = 0;
+    internal bool jump = false, crouch = false, look = false, action = false, fire = false;
     bool actionWasDown = false, jumpWasDown = false, downWasHeld = false;
     float turnRemaining = 0.0f, turnDuration = 1.0f, turnStartYaw = 0.0f;
     bool holdingCrate = false, wasPushingCrate = false;
@@ -740,7 +742,8 @@ internal sealed class SimulationHost
 
     public void Tick()
     {
-        Script();
+        if (Keys != null) Keys();
+        else Script();
         world.Update(kDt, freeze);
         sound.SetListener(blupi.GetX(), blupi.GetY(), blupi.GetZ());
 
