@@ -15,10 +15,10 @@ import sys
 
 TYPES = [
     (r'(?:GalaxyEggbert::)?Def::', ''), (r'(?:GalaxyEggbert::)?Worlds::(?=[A-Z])', ''),
-    (r'(?:Cna::|CnaEngine::(?:Graphics::)?)', ''), (r'Microsoft::Xna::Framework::(?:\w+::)*', ''),
+    (r'(?:Cna::|CnaEngine::(?:Graphics::)?)', ''), (r'Microsoft::Xna::Framework::(?:(?:Graphics|Input|Audio|Media|Content|PackedVector|Touch|GamerServices)::)*', ''),
     (r'(?<![\w:])GalaxyEggbert::(?=[A-Z])', ''),
     (r'(?<![\w:.])Graphics::(?=[A-Z])', ''),
-    (r'std::string_view', 'string'), (r'std::string\b', 'string'), (r'const char ?\*', 'string'),
+    (r'std::string_view::npos|std::string::npos', '-1'), (r'std::string_view', 'string'), (r'const char ?\* ?const\b', 'string'), (r'std::string\b', 'string'), (r'const char ?\*', 'string'),
     (r'std::filesystem::path', 'string'),
     (r'std::u?int_fast\d+_t', 'uint'),
     (r'(?:std::)?uint8_t', 'byte'), (r'(?:std::)?int8_t', 'sbyte'), (r'(?:std::)?uint16_t', 'ushort'),
@@ -91,7 +91,8 @@ class Converter:
             n = len(self.kept) - 1
             return f'\x01{n}\x02' if m.group(0)[0] == '/' else f'\x03{n}\x04'
         s = re.sub(r'//[^\n]*|/\*.*?\*/|R"(\w*)\(.*?\)\1"|"(?:\\.|[^"\\\n])*"|(?<![0-9a-fA-F])\'(?:\\.|[^\'\\\n])\'', keep, s, flags=re.S)
-        return re.sub(r'(?<![:\w.>])(base|in|out|object|event|lock|params|ref|checked|fixed|is|as|internal|decimal)\b(?!::)', r'@\1', s)
+        s = re.sub(r'(?<![:\w.>])(in|out)\b(?!::)', lambda m: {'in': 'input', 'out': 'output'}[m.group(1)], s)
+        return re.sub(r'(?<![:\w.>])(base|object|event|lock|params|ref|checked|fixed|is|as|internal|decimal)\b(?!::)', r'@\1', s)
 
     def show(self, s):
         def back(m):
@@ -151,7 +152,9 @@ class Converter:
         s = re.sub(r'std::(\w+)\(', lambda m: 'MathF.' + MATHF[m.group(1)] + '(' if m.group(1) in MATHF else
                    ('Std.' + STD[m.group(1)] + '(' if m.group(1) in STD else m.group(0)), s)
         s = s.replace('std::isfinite(', 'float.IsFinite(').replace('std::isnan(', 'float.IsNaN(').replace('std::to_string(', 'Std.ToString(')
-        s = re.sub(r'\b(float|int)\(', r'(\1)(', s)
+        s = re.sub(r'(?<![\w.])(float|int|char|uint|double|long|ulong)\((?=\S)', r'(\1)(', s)
+        s = re.sub(r'(?<![\w.])(\d+)\.f\b', r'\1.0f', s)
+        s = re.sub(r'(?<![\w.])(\d+)ull\b', r'\1ul', s)
         # XNA's properties as CNA has them, constructed locals, cna-engine's getters
         s = s.replace('->', '.')
         s = self.setters(s)
@@ -310,6 +313,9 @@ class Converter:
         if m:
             kind = 'sealed class' if m.group(2) in self.classes else 'struct'
             inner = self.members(m.group(3), "public", True)
+            for f in set(re.findall(r'(?m)^\s*(?:const )?[\w:<>,&*? ]+? (\w+)(?: = [^;()]*| ?\{[^;()]*\})?;', m.group(3))):
+                if not f.startswith('k'):
+                    inner = re.sub(r'(?<=\{)((?:[^{}]|\{[^{}]*\})*)(?=\})', lambda q: re.sub(r'(?<![\w.])' + f + r'\b(?!\()', capital(f), q.group(1)), inner)
             fields = []
             for f in re.finditer(r'(?m)^\s*public (?!const|static)([\w.<>\[\]?, ]+?) (\w+(?: = [^;]*)?(?:, \w+(?: = [^;,]*)?)*);', inner):
                 for one in split_args(f.group(2)):
@@ -399,6 +405,16 @@ class Converter:
                     access, static, sig, doc = self.signatures.get((name, len(split_args(args))), ('private', False, None, '')) if own else ('private', True, None, '')
                     if sig is None:
                         sig = self.types(self.params(self.types(args)))
+                    else:
+                        # the names of the definition, which its body uses, with the declaration's defaults
+                        ours = split_args(self.types(self.params(self.types(args))))
+                        theirs = split_args(sig)
+                        if len(ours) == len(theirs):
+                            merged = []
+                            for a, b in zip(ours, theirs):
+                                a, b = a.split(' = ')[0], b.partition(' = ')
+                                merged.append(re.sub(r'@?\w+$', lambda _: re.search(r'@?\w+$', a).group(0), b[0]) + b[1] + b[2])
+                            sig = ', '.join(merged)
                     ret = self.ret(re.sub(r'\b(?:inline|static|constexpr)\s+', '', m.group('ret') or ''))
                     ret = ret.replace(cls + '::', '').replace('::', '.')
                     indent = s[line:i]

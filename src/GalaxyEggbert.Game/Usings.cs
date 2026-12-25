@@ -27,3 +27,5 @@ global using static GalaxyEggbert.Game.TexturedMesh;
 global using static GalaxyEggbert.Game.TileShapes;
 global using static GalaxyEggbert.Game.TileSheets;
 global using static GalaxyEggbert.Game.WaterSurface;
+global using static GalaxyEggbert.Game.Localization;
+global using static GalaxyEggbert.Game.CheatConfig;

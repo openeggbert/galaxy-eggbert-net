@@ -124,3 +124,26 @@ public sealed partial class CameraShake
     ];
 }}
 ''')
+
+# The training worlds' hints: the same text twice (the keys, the tilted phone) in every language. Characters below a space are
+# the pictures of the buttons.
+hints = (source / 'TrainingHints.cpp').read_text(encoding='utf-8')
+lines = []
+for mission in range(1, 5):
+    table = body(hints, f'kTraining{mission}')
+    table = re.sub(r'//[^\n]*', '', re.sub(r'"\s*\n\s*"', '', table))
+    literal = r'"((?:[^"\\\n]|\\.)*)"(?:sv)?'
+    records = re.findall(r'\{\s*(-?\w+)\s*,\s*(-?\w+)\s*,\s*(-?\w+)\s*,\s*(-?\w+)\s*,\s*(-?\w+)\s*,\s*\{([^{}]*)\}\s*,\s*\{([^{}]*)\}\s*\}', table)
+    if len(records) != table.count('{') // 3:
+        sys.exit(f'hints {mission}: {len(records)} of {table.count("{") // 3}')
+    lines.append(f'    private static readonly Record[] kTraining{mission} =\n    [')
+    for *numbers, text, tilted in records:
+        def texts(t):
+            found = [re.sub(r'\\(\d{1,3})', lambda m: '\\u%04x' % int(m.group(1), 8), x) for x in re.findall(literal, t)]
+            if len(found) != 20:
+                sys.exit(f'hints {mission}: {len(found)} languages')
+            return ', '.join('"' + x + '"' for x in found)
+        lines.append(f'        new({", ".join(numbers)},\n            [{texts(text)}],\n            [{texts(tilted)}]),')
+    lines.append('    ];')
+(target / 'Text/TrainingHintTable.cs').write_text(
+    'namespace GalaxyEggbert.Game;\n\npublic static partial class TrainingHints\n{\n' + '\n'.join(lines) + '\n}\n', encoding='utf-8')
