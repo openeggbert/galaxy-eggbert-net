@@ -3207,8 +3207,8 @@ public sealed partial class GalaxyEggbertGame
         else
         {
             float alpha = 1.0f - MathF.Exp(-kCameraDampingPerSecond * dt);
-            cameraEyeSmoothed_ = Vector3.Lerp(cameraEyeSmoothed_, rawEye, alpha);
-            cameraTargetSmoothed_ = Vector3.Lerp(cameraTargetSmoothed_, rawTarget, alpha);
+            cameraEyeSmoothed_ = Xna.Lerp(cameraEyeSmoothed_, rawEye, alpha);
+            cameraTargetSmoothed_ = Xna.Lerp(cameraTargetSmoothed_, rawTarget, alpha);
             // Up and down it follows within a short lag: dropping a few cells (a ledge, a shaft)
             // he fell out of the picture's bottom before the damped camera came down after him
             // (second play pass of 2026-11-03: 092, 121, 122). The look point keeps within

@@ -182,8 +182,8 @@ public sealed class SkinnedModel
         ref readonly var b = ref keys[low];
         long span = b.Time.Ticks - a.Time.Ticks;
         float amount = span != 0 ? (float)((position.Ticks - a.Time.Ticks) / (double)span) : 0.0f;
-        return Transform(Vector3.Lerp(a.Translation, b.Translation, amount), Quaternion.Slerp(a.Rotation, b.Rotation, amount),
-            Vector3.Lerp(a.Scale, b.Scale, amount));
+        return Transform(Xna.Lerp(a.Translation, b.Translation, amount), Quaternion.Slerp(a.Rotation, b.Rotation, amount),
+            Xna.Lerp(a.Scale, b.Scale, amount));
     }
 
     private static Matrix Transform(Vector3 translation, Quaternion rotation, Vector3 scale) =>

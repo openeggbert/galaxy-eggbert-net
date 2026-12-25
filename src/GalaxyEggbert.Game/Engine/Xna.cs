@@ -28,6 +28,10 @@ public static class Xna
         return new Vector3((float)(v.X * inverse), (float)(v.Y * inverse), (float)(v.Z * inverse));
     }
 
+    public static float Lerp(float from, float to, float amount) => (float)(from + ((double)to - from) * amount);
+    public static Vector3 Lerp(Vector3 from, Vector3 to, float amount) =>
+        new(Lerp(from.X, to.X, amount), Lerp(from.Y, to.Y, amount), Lerp(from.Z, to.Z, amount));
+
     private static int ToByte(float value)
     {
         float scaled = value * 255.0f;
