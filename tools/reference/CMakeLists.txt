@@ -18,3 +18,14 @@ target_include_directories(OriginalWorld PUBLIC ${GALAXY_EGGBERT_HOME}/include $
 
 add_executable(reference-data data.cpp)
 target_link_libraries(reference-data PRIVATE OriginalWorld)
+
+# The simulation, over stand-ins for the audio headers of CNA (stub/).
+add_executable(reference-simulation simulation.cpp
+    ${GE}/Game/BlupiController.cpp ${GE}/Game/InteractionSystem.cpp ${GE}/Game/WorldRuntime.cpp ${GE}/Game/Sound.cpp
+    ${GE}/Game/ObjectDefinitionRegistry.cpp ${GE}/Game/ObjectIcons.cpp ${GE}/Game/PlateRotationMetadata.cpp)
+target_include_directories(reference-simulation PRIVATE stub ${GE}/..)
+target_link_libraries(reference-simulation PRIVATE OriginalWorld)
+
+add_executable(reference-tables tables.cpp ${GE}/Game/ObjectDefinitionRegistry.cpp ${GE}/Game/ObjectIcons.cpp)
+target_include_directories(reference-tables PRIVATE ${GE}/..)
+target_link_libraries(reference-tables PRIVATE OriginalWorld)
