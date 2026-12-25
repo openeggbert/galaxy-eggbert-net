@@ -90,6 +90,8 @@ public sealed class BlockDefinitionRegistry
     public static bool IsSolidBigDecorIcon(int icon) =>
         icon is (>= 16 and <= 31) or (>= 36 and <= 47) or (>= 66 and <= 69) or (>= 87 and <= 89);
 
+    public static BlockDefinition GetBlockDefinition(int type) => Instance.Get(type);
+
     public static bool IsSupported(int type) => (uint)type <= MaxObjectMIcon;
 
     public BlockDefinition Get(int type) => IsSupported(type) ? definitions_[type] : unsupported_;

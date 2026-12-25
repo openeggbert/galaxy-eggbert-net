@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5AE67D8F
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GalaxyEggbert.Tests", "tests\GalaxyEggbert.Tests\GalaxyEggbert.Tests.csproj", "{DFF58ED3-7114-4A6B-9B5A-FDE94A85ADE9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GalaxyEggbert.Game", "src\GalaxyEggbert.Game\GalaxyEggbert.Game.csproj", "{8AECF055-1F18-4D21-A80F-B46AC826214F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +30,14 @@ Global
 		{DFF58ED3-7114-4A6B-9B5A-FDE94A85ADE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DFF58ED3-7114-4A6B-9B5A-FDE94A85ADE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DFF58ED3-7114-4A6B-9B5A-FDE94A85ADE9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8AECF055-1F18-4D21-A80F-B46AC826214F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8AECF055-1F18-4D21-A80F-B46AC826214F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8AECF055-1F18-4D21-A80F-B46AC826214F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8AECF055-1F18-4D21-A80F-B46AC826214F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C7E2EB03-E96A-46A7-A286-40DD7AE7C2E5} = {D08C7E3F-044A-4078-9B68-FFF297BE600B}
 		{DFF58ED3-7114-4A6B-9B5A-FDE94A85ADE9} = {5AE67D8F-EFD8-4E13-817F-CCF9F91A1002}
+		{8AECF055-1F18-4D21-A80F-B46AC826214F} = {D08C7E3F-044A-4078-9B68-FFF297BE600B}
 	EndGlobalSection
 EndGlobal

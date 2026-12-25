@@ -16,3 +16,5 @@ repository, and this file does not change it there.
 - Simulation arithmetic is `float` with `MathF` (bit-equal to glibc's `sinf` and friends), never
   `(float)Math.Sin(x)`. `std::lround` rounds halves away from zero.
 - Commit messages carry no AI trailer. Push only when the owner asks.
+- Never play real sound from a test or a trial run: start the game with `SDL_AUDIODRIVER=dummy` unless the owner
+  asks to hear it.

@@ -17,6 +17,7 @@ TYPES = [
     (r'(?:GalaxyEggbert::)?Def::', ''), (r'(?:GalaxyEggbert::)?Worlds::(?=[A-Z])', ''),
     (r'(?:Cna::|CnaEngine::(?:Graphics::)?)', ''), (r'Microsoft::Xna::Framework::(?:\w+::)*', ''),
     (r'(?<![\w:])GalaxyEggbert::(?=[A-Z])', ''),
+    (r'(?<![\w:.])Graphics::(?=[A-Z])', ''),
     (r'std::string_view', 'string'), (r'std::string\b', 'string'), (r'const char ?\*', 'string'),
     (r'std::filesystem::path', 'string'),
     (r'std::u?int_fast\d+_t', 'uint'),
@@ -151,8 +152,14 @@ class Converter:
                    ('Std.' + STD[m.group(1)] + '(' if m.group(1) in STD else m.group(0)), s)
         s = s.replace('std::isfinite(', 'float.IsFinite(').replace('std::isnan(', 'float.IsNaN(').replace('std::to_string(', 'Std.ToString(')
         s = re.sub(r'\b(float|int)\(', r'(\1)(', s)
-        # members
+        # XNA's properties as CNA has them, constructed locals, cna-engine's getters
         s = s.replace('->', '.')
+        s = self.setters(s)
+        s = re.sub(r'\bget(\w+?)Property\(\)', r'\1', s)
+        s = re.sub(r'\.(Mesh|Empty|VertexCount|TriangleCount|PrimitiveCount|Statistics|View|Projection|ViewProjection|Position|Forward|Right|Up|FieldOfView|AspectRatio)\(\)', r'.\1', s)
+        s = re.sub(r'(?<![\w.])(?:const )?(Vector[234]|Color|Matrix|Quaternion|Rectangle|UvRect|BoundingSphere|BoundingBox|BoundingFrustum) (\w+)\((?!\))', r'\1 \2 = new(', s)
+        s = re.sub(r'(?<![\w.>])(?<!new )(Vector[234]|Color|Quaternion|Rectangle|BoundingSphere|BoundingBox|BoundingFrustum|VertexPositionColor)\(', r'new \1(', s)
+        # members
         s = re.sub(r'\.push_back\(', '.Add(', s)
         s = re.sub(r'\.emplace_back\(', '.Add(new(', s)
         s = re.sub(r'!([\w.\[\]]+)\.empty\(\)', r'(\1.Count != 0)', s)
@@ -209,6 +216,16 @@ class Converter:
         s = re.sub(r'\bconst (\w+Scope) (\w+)\(', r'using var \2 = new \1(', s)
         s = re.sub(r'(?<![\w.])(\w+Scope) (\w+)\(', r'using var \2 = new \1(', s)
         return s
+
+    def setters(self, s):
+        """x.setNameProperty(value) is x.Name = value."""
+        out, i = '', 0
+        for m in iter(lambda: re.compile(r'\bset(\w+?)Property\(').search(s, i), None):
+            end = close(s, m.end() - 1)
+            out += s[i:m.start()] + m.group(1) + ' = '
+            s = s[:m.end()] + s[m.end():end - 1] + '\x05' + s[end:]
+            i = m.end()
+        return (out + s[i:]).replace('\x05', '')
 
     def arrays(self, s):
         """T[] x{...} and T[] x = {...}: C# array initialisers; braces inside become new(...)."""
@@ -450,6 +467,7 @@ def main():
     a.add_argument('--class', dest='cls', required=True)
     a.add_argument('--namespace', default='GalaxyEggbert.Game')
     a.add_argument('--static', action='store_true', help='free functions: a static class')
+    a.add_argument('--xna', action='store_true', help='with the framework and the engine layer')
     a.add_argument('--classes', default='', help='structs that become classes, comma separated')
     a.add_argument('--out', required=True)
     a.add_argument('files', nargs='+')
@@ -467,7 +485,10 @@ def main():
         body = re.sub(r'(?m)^(\s*)private ', r'\1public ', body)
     body = c.show(body)
     head = f'namespace {o.namespace};\n\npublic {"static" if o.static else "sealed"} class {o.cls}\n{{\n'
-    usings = 'using System;\nusing System.Collections.Generic;\nusing GalaxyEggbert.Def;\nusing GalaxyEggbert.Worlds;\n\n'
+    usings = 'using System;\nusing System.Collections.Generic;\nusing GalaxyEggbert.Def;\nusing GalaxyEggbert.Worlds;\n'
+    if o.xna:
+        usings += 'using GalaxyEggbert.Engine;\nusing Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Graphics;\n'
+    usings += '\n'
     open(o.out, 'w').write(usings + head + reindent(body.strip('\n')) + '\n}\n')
 
 
