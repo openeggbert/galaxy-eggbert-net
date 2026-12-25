@@ -34,7 +34,7 @@ internal sealed class SimulationHost
 
     int stage = 0, stageTicks = 0;
     /// <summary>Sets the keys instead of the script (tools/preview).</summary>
-    public Action? Keys;
+    public Action? Keys { get; set; }
     internal int turn = 0, move = 0;
     internal bool jump = false, crouch = false, look = false, action = false, fire = false;
     bool actionWasDown = false, jumpWasDown = false, downWasHeld = false;
