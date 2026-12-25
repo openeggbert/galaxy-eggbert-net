@@ -980,7 +980,7 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private SceneFrame sceneFrame_ = new();
     private WorldRenderer worldRenderer_ = new();
     // The editor's target, read once a frame for the scene's selection overlays.
-    private GalaxyEggbert.Editor.WorldEditor.EditTarget? sceneEditTarget_ = null;
+    private GalaxyEggbert.Editor.EditTarget? sceneEditTarget_ = null;
     // A vehicle pickup's model and standing clip when the real vehicle
     // model replaces its billboard (kParkedVehicles); model is nullptr
     // otherwise.

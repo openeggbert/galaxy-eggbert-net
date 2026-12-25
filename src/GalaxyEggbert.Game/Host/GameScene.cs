@@ -666,7 +666,7 @@ public sealed partial class GalaxyEggbertGame
                 1 + CellObjectQuarterTurns(obj.PosStartX, obj.PosStartY,
                 obj.PosStartZ))) *
                 Matrix.CreateTranslation(obj.CurrentX, obj.CurrentY - 0.5f + skateLift, obj.CurrentZ);
-            model.EditorSelected = SceneEditorSelected((int)WorldEditor.EditTarget.EditKind.Object,
+            model.EditorSelected = SceneEditorSelected((int)GalaxyEggbert.Editor.TargetKind.Object,
                 obj.PosStartX + WorldRuntime.kWorldCenterX, obj.PosStartY,
                 obj.PosStartZ + WorldRuntime.kWorldCenterZ);
             models.Add(model);
@@ -832,7 +832,7 @@ public sealed partial class GalaxyEggbertGame
         };
         foreach (var obj in worldRuntime_.GetMobileObjects())
         {
-            tintModelCell = SceneEditorSelected((int)WorldEditor.EditTarget.EditKind.Object,
+            tintModelCell = SceneEditorSelected((int)GalaxyEggbert.Editor.TargetKind.Object,
                 obj.PosStartX + WorldRuntime.kWorldCenterX, obj.PosStartY,
                 obj.PosStartZ + WorldRuntime.kWorldCenterZ);
             var sprite = ObjectSprite(obj);
@@ -959,7 +959,7 @@ public sealed partial class GalaxyEggbertGame
         {
             foreach (var cell in TerrainRenderer.ModelCells())
             {
-                tintModelCell = SceneEditorSelected((int)WorldEditor.EditTarget.EditKind.Block,
+                tintModelCell = SceneEditorSelected((int)GalaxyEggbert.Editor.TargetKind.Block,
                     cell.X + WorldRuntime.kWorldCenterX, cell.Y,
                     cell.Z + WorldRuntime.kWorldCenterZ);
                 bool saw = kSawModelBases.Contains(cell.Base);
@@ -1096,7 +1096,7 @@ public sealed partial class GalaxyEggbertGame
         }
         foreach (var cell in bigDecorCells_)
         {
-            tintModelCell = SceneEditorSelected((int)WorldEditor.EditTarget.EditKind.BigDecor,
+            tintModelCell = SceneEditorSelected((int)GalaxyEggbert.Editor.TargetKind.BigDecor,
                 cell.WorldX + WorldRuntime.kWorldCenterX, cell.WorldY,
                 cell.WorldZ + WorldRuntime.kWorldCenterZ);
             var pose = objectModelTable_.Find(ObjectTextureSource.Explo, cell.Icon);
@@ -1289,7 +1289,7 @@ public sealed partial class GalaxyEggbertGame
         var starts = PlayerStarts.Collect(worldRuntime_.GetWorld());
         if (starts.Count == 0) return;
         var target = worldEditor_.CurrentEditTarget(worldRuntime_.GetWorld());
-        if (target is { Kind: WorldEditor.EditTarget.EditKind.PlayerStart }) starts = [.. starts.OrderBy(start => start.Color == target.Color)]; // the pointed one last
+        if (target is { Kind: GalaxyEggbert.Editor.TargetKind.PlayerStart }) starts = [.. starts.OrderBy(start => start.Color == target.Color)]; // the pointed one last
         Texture2D? face = null;
         if (blupiClipFaces_.TryGetValue("Stop", out var faces) && faces.Count != 0 && faces[0] >= 0 && faces[0] < blupiFaces_.Count) face = blupiFaces_[faces[0]];
         foreach (var start in starts)
@@ -1303,7 +1303,7 @@ public sealed partial class GalaxyEggbertGame
                 Matrix.CreateTranslation((float)start.X - WorldRuntime.kWorldCenterX, (float)start.Y - .5f,
                 (float)start.Z - WorldRuntime.kWorldCenterZ);
             model.PartTextures = PartTextures(blupiModel_, face, blupiFacePart_, texture => texture).ConvertAll(texture => TeamTexture((int)start.Color, texture));
-            model.EditorSelected = target != null && target.Kind == WorldEditor.EditTarget.EditKind.PlayerStart &&
+            model.EditorSelected = target != null && target.Kind == GalaxyEggbert.Editor.TargetKind.PlayerStart &&
                 target.Color == start.Color;
             models.Add(model);
         }
