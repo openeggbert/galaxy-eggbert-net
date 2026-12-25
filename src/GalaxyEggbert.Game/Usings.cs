@@ -38,3 +38,4 @@ global using static GalaxyEggbert.Game.GameVersion;
 global using static GalaxyEggbert.Game.UserFolder;
 global using static GalaxyEggbert.Game.GlueStrands;
 global using static GalaxyEggbert.Game.ParticleKinds;
+global using static GalaxyEggbert.Game.SceneEffectsLogic;

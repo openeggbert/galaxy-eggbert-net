@@ -103,9 +103,7 @@ public sealed partial class GalaxyEggbertGame
         }
         AppendSceneBillboards(frame);
         AppendSceneEffects(frame);
-#if EFFECTS
         ApplySpriteGi(frame);
-#endif
         // These aids are drawn after the world's effects finish: no fog, depth or tone mapping
         // can hide a target. Simulation boxes stay in collision space until this one conversion.
         if (phase_ != GamePhase.Play && phase_ != GamePhase.Pause) return;
@@ -208,12 +206,9 @@ public sealed partial class GalaxyEggbertGame
         waterBodies_.CopyTo(effects.Water, 0);
         if (!effects.Enabled)
         {
-#if EFFECTS
             effectParticles_.Clear();
-#endif
             return;
         }
-#if EFFECTS
         // The distance haze in the colour of the world's own sky (its background picture's middle).
         effects.FogColor = backgroundHaze_;
         effects.FogStart = 20.0f;
@@ -226,7 +221,7 @@ public sealed partial class GalaxyEggbertGame
         {
             if (PlaceShadow(world, x, feetY, z, radius, darkness, model, WorldRuntime.kWorldCenterX, WorldRuntime.kWorldCenterZ) is { } shadow)
             {
-                effects.Shadows.Add(shadow.Value);
+                effects.Shadows.Add(shadow);
             }
         };
         // Blupi's, when he is seen.
@@ -251,8 +246,6 @@ public sealed partial class GalaxyEggbertGame
                 continue;
             }
             // Drawn as a 3D model, it throws its real shadow when the shadow map is drawn.
-            ObjectTextureSource sheet = new();
-            int icon = 0;
             bool model = (ObjectSprite(obj) is { } sprite && objectModelTable_.Find(sprite.Sheet, sprite.Icon) != null) ||
                 ParkedVehicleModel(obj.Type) != null || EnemyBlupiModelDrawn(obj) ||
                 ConveyorLiftModel(obj) != null;
@@ -269,8 +262,7 @@ public sealed partial class GalaxyEggbertGame
             List<ScenePointLight> weak = [];
             foreach (var obj in objects)
             {
-                ParticleKind kind = new();
-                if (!obj.Active || !EffectParticleKind(obj.Type, kind) || kind != ParticleKind.Fire ||
+                if (!obj.Active || EffectParticleKind(obj.Type) != ParticleKind.Fire ||
                     !ResolveObjectVisual(obj.Type, (int)obj.Phase, obj.VisualIcon).Visible)
                 {
                     continue;
@@ -285,7 +277,7 @@ public sealed partial class GalaxyEggbertGame
             }
             if (TerrainRenderer != null)
             {
-                if (TerrainRenderer.BlitzShown())
+                if (TerrainRenderer.BlitzShown)
                 {
                     foreach (var cell in TerrainRenderer.BlitzCells())
                     {
@@ -305,43 +297,31 @@ public sealed partial class GalaxyEggbertGame
             {
                 weak.Add(new ScenePointLight(new Vector3(cell.X, cell.Y, cell.Z), new Vector3(0.55f, 0.75f, 1.0f) * 0.9f, 2.5f));
             }
-            effects.Lights = SelectSceneLights(cameraTarget_, strong, weak,
-                (int)SceneShaders.kMaxLights);
+            SelectSceneLights(effects.Lights, cameraTarget_, strong, weak, SceneShaders.kMaxLights);
         }
 
         // The explosions, splashes and sparks: their sprites become particles (EffectParticles.hpp).
         effectParticles_.Advance(worldRuntime_.GetAnimPhase(), cheatFreeze_ && !NetMatchActive());
         foreach (var batch in frame.Billboards)
         {
-            var quads = batch.Quads;
-            quads.Erase(std.remove_if(quads,
-                (SceneQuad quad) =>
+            batch.Quads.RemoveAll(quad =>
             {
-                if (quad.SourceObject < 0 ||
-                    quad.SourceObject >= (int)objects.Count)
-                {
-                    return false;
-                }
-                ParticleKind kind = new();
-                if (!EffectParticleKind(objects[(int)quad.SourceObject].Type,
-                    kind))
+                if (quad.SourceObject < 0 || quad.SourceObject >= objects.Count ||
+                    EffectParticleKind(objects[quad.SourceObject].Type) is not { } kind)
                 {
                     return false;
                 }
                 effectParticles_.Feed(quad.SourceObject, kind, batch.Sheet, quad.Uv, quad.Center);
                 return ParticlesReplaceSprite(kind);
-            }),
-            quads.End());
+            });
         }
         AppendSceneMoments();
         var invView = Matrix.Invert(camera_.View);
         // Between two steps (the Setup's frame rate above 60): back along their way by what is left of
         // the step, as the camera and the objects are drawn part way.
         effectParticles_.Append(effects.Particles, invView.Right, invView.Up, particleLag_);
-#endif
     }
 
-#if EFFECTS
     // Ultra: the light from around at each billboard and particle (SceneQuad::gi), by cell, cached for
     // the terrain it was found in (ApplySpriteGi).
     private void ApplySpriteGi(SceneFrame frame)
@@ -364,30 +344,20 @@ public sealed partial class GalaxyEggbertGame
             int x = (int)(Std.Lround(p.X)) + WorldRuntime.kWorldCenterX;
             int y = (int)(Std.Lround(p.Y));
             int z = (int)(Std.Lround(p.Z)) + WorldRuntime.kWorldCenterZ;
-            ulong key = ((ulong)((ushort)x) << 32u) |
-                ((ulong)((ushort)y) << 16u) |
+            ulong key = ((ulong)((ushort)x) << 32) |
+                ((ulong)((ushort)y) << 16) |
                 (ulong)((ushort)z);
-            var found = spriteGiCache_.IndexOf(key);
-            if (found == spriteGiCache_.End())
+            if (!spriteGiCache_.TryGetValue(key, out var light))
             {
-                found = spriteGiCache_.Emplace(key, FaceIndirectLight(world, terrainSheet_.Coverage, x, y, z, up, settings.Value)).First;
+                spriteGiCache_[key] = light = FaceIndirectLight(world, terrainSheet_.Coverage, x, y, z, up, settings);
             }
-            return found.Second;
+            return light;
         };
-        foreach (var batches in (string[])[&frame.Billboards, &frame.Effects.Particles])
+        foreach (var batch in frame.Billboards.Concat(frame.Effects.Particles))
         {
-            foreach (var batch in *batches)
-            {
-                foreach (var quad in batch.Quads)
-                {
-                    quad.Gi = at(quad.Center);
-                }
-            }
+            foreach (ref var quad in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(batch.Quads)) quad.Gi = at(quad.Center);
         }
-        foreach (var quad in frame.Marine)
-        {
-            quad.Gi = at(quad.Center);
-        }
+        foreach (ref var quad in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(frame.Marine)) quad.Gi = at(quad.Center);
     }
 
     private void AppendSceneMoments()
@@ -398,8 +368,8 @@ public sealed partial class GalaxyEggbertGame
         // the pollution puff (element 179-186), the plouf splash (object-m 99-102), the blup bubbles
         // (object-m 103-106), the stars (element 152-156).
         var particles = effectParticles_;
-        int stepped = particles.Stepped();
-        int tick = particles.Tick();
+        int stepped = particles.Stepped;
+        int tick = particles.Tick;
         var element = (int icon) => { return Uv(GetElementIconUv(icon)); };
         bool playing = phase_ == GamePhase.Play;
         bool seen = playing && cameraMode_ == CameraMode.ThirdPersonModel && !blupi_.IsAnimIconInvisible();
@@ -471,7 +441,7 @@ public sealed partial class GalaxyEggbertGame
                     float dx = p.X - target.X, dz = p.Z - target.Z, dy = p.Y - target.Y;
                     return dx * dx + dy * dy + dz * dz;
                 };
-                std.sort(lava, (Vector3 a, Vector3 b) => { return far(a) < far(b); });
+                lava = lava.OrderBy(far).ToList();
                 int near = Std.Min(lava.Count, 24);
                 for (int k = 0; k < sparks && near > 0; ++k)
                 {
@@ -488,7 +458,6 @@ public sealed partial class GalaxyEggbertGame
             }
         }
     }
-#endif
 
     private bool SceneEditorSelected(int kind, float rawX, float rawY, float rawZ)
     {
@@ -845,12 +814,10 @@ public sealed partial class GalaxyEggbertGame
             model.BoothFrontOnly = boothFrontOnly;
             model.EditorSelected = tintModelCell;
             model.Counted = true;
-#if EFFECTS
             if (index < objectPartMaterials_.Count && (objectPartMaterials_[index].Count != 0))
             {
                 model.PartMaterials = objectPartMaterials_[index];
             }
-#endif
             models.Add(model);
             return models[^1];
         };

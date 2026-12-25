@@ -956,33 +956,23 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private Dictionary<Texture2D, Texture2D>[] editorStartTextures_ = [[], [], []];
 
     // What AppendSceneMoments() saw last tick (landing, into the water, teleporting).
-#if EFFECTS
+    private readonly EffectParticles effectParticles_ = new();
     private bool momentWasGround_ = true;
     private bool momentWasSwimming_ = false;
     private bool momentWasTeleporting_ = false;
     private int momentAirTicks_ = 0;
-#endif
     // What Ultra lends the world's shaders (UltraAssets.hpp) and what it points at.
     // Ultra's light from around for the terrain (TerrainGi.hpp): the block types' colours, at load.
     private TerrainGiSettings terrainGi_ = new();
 
     private Dictionary<ulong, Vector3> spriteGiCache_ = new();
-#if EFFECTS
     private object? spriteGiTerrain_;
-#endif
     // The two waters' bodies for the effects' water shaders (SceneEffects::water), from the atlas.
     private Vector4[] waterBodies_ = new Vector4[2];
 
-#if EFFECTS
-    private Texture2D? ultraSky_;
-#endif
+    private readonly UltraSceneAssets ultraAssets_ = new();
+    private readonly PostProcess postProcess_ = new();
 
-#if EFFECTS
-    private bool ultraTerrainMapsTried_ = false;
-    private Texture2D? ultraTerrainAlbedo_;
-    private Texture2D? ultraTerrainNormals_;
-    private Texture2D? ultraTerrainSurface_;
-#endif
 
     private bool worldIntoTarget_ = false; // the world is being drawn into postProcess_'s target
     // The world's sky colour for the effects' distance haze: the middle of its background picture.

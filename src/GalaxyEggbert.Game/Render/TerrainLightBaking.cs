@@ -135,6 +135,9 @@ public static class TerrainLightBaking
     }
 
     /// <summary>The sky and the light bounced once that a face in front of a cell gets, over the plain ambient light.</summary>
+    public static Vector3 FaceIndirectLight(World world, List<TileCoverage> coverage, int x, int y, int z, Vector3 normal,
+        TerrainGiSettings settings) => FaceIndirectLight(new Grid(world, coverage), new Cell(x, y, z), normal, settings);
+
     private static Vector3 FaceIndirectLight(in Grid grid, Cell cell, Vector3 normal, TerrainGiSettings settings)
     {
         Vector3 helper = MathF.Abs(normal.Y) < 0.9f ? new Vector3(0.0f, 1.0f, 0.0f) : new Vector3(1.0f, 0.0f, 0.0f);

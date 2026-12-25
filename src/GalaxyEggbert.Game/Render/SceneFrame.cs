@@ -64,6 +64,8 @@ public sealed class SceneModel
     public Vector3 Tint;
     /// <summary>By part; null keeps the part's own.</summary>
     public List<Texture2D?> PartTextures = [];
+    /// <summary>The parts' Ray Dream materials, for the levels that draw them; null: none.</summary>
+    public List<ProceduralMaterial>? PartMaterials;
     /// <summary>From 0 on a saw: which of its parts show.</summary>
     public float SawSeconds = -1.0f;
     public bool BoothFrontOnly;

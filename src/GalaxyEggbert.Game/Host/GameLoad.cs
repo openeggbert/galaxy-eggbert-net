@@ -62,6 +62,9 @@ public sealed partial class GalaxyEggbertGame
         Log($"textures {wanted}x (setting {saveData_.TextureScale}, display {displayHeight} px tall, effects level {EffectsLevel()}).");
 
         terrainSheet_ = new TerrainSheet(GraphicsDevice, "Content/icons/object-m.png");
+        terrainGi_.Albedo = terrainSheet_.TileAlbedos();
+        // Water1's frames and Water2's.
+        waterBodies_ = [terrainSheet_.MeanTint(92, 93, 94, 95), terrainSheet_.MeanTint(91, 96, 97, 98)];
         RebuildWorldPresentation();
 
         assets_.Terrain = TexturedEffect(terrainSheet_.Mipped, true);
@@ -354,9 +357,16 @@ public sealed partial class GalaxyEggbertGame
         var number => Math.Clamp(SaveData.Atoi(number), 0, SaveData.kEffectsLevelUltra),
     };
 
-    // The levels above Off need their shaders, which are not ported yet.
-    private static TerrainGiSettings? TerrainGiWanted() => null;
-    private static bool TerrainOcclusionWanted() => false;
+    /// <summary>Ultra's light from around, worked out with the terrain; null at the other levels.</summary>
+    private TerrainGiSettings? TerrainGiWanted()
+    {
+        if (EffectsLevel() < SaveData.kEffectsLevelUltra || terrainGi_.Albedo.Length == 0 || !TerrainOcclusionWanted()) return null;
+        terrainGi_.SunDirection = SceneShaders.SunDirection;
+        return terrainGi_;
+    }
+
+    /// <summary>The dark corners are worked out only where the terrain's shader draws them.</summary>
+    private bool TerrainOcclusionWanted() => EffectsLevel() >= 2 && worldRenderer_.TerrainShadersReady(GraphicsDevice);
 
     private bool TerrainReliefWanted() => Env("GALAXY_TERRAIN_RELIEF") is { } on ? on != "0" : saveData_.TerrainRelief;
 

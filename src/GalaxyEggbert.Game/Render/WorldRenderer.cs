@@ -13,6 +13,8 @@ public sealed class WorldRenderAssets
     public BasicEffect? Background, Terrain, Grass, Cubes, Element, ObjectM, Explo, Blupi, Blupi1, BigDecor;
     public SkinnedEffect? Models;
     public TerrainRenderer? TerrainRenderer;
+    /// <summary>What Ultra lights the world with; null at the other levels.</summary>
+    public UltraSceneAssets? Ultra;
 }
 
 public struct WorldRenderStatistics
@@ -20,9 +22,9 @@ public struct WorldRenderStatistics
     public long ModelDraws, ModelTriangles, ModelsCulled;
 }
 
-/// <summary>Draws a SceneFrame with XNA's stock effects: the picture of the Off level. What the levels above add (shadow maps,
-/// lights, water, particles) is not ported yet and is left out, whatever the frame asks for.</summary>
-public sealed class WorldRenderer : IDisposable
+/// <summary>Draws a SceneFrame: with XNA's stock effects at Off, with the fog, the round shadows and the particles at Low, with the shaders
+/// (SceneShaders, SurfaceShaders) at the levels above. What the effects add is in WorldEffects.cs.</summary>
+public sealed partial class WorldRenderer : IDisposable
 {
     private readonly List<GpuMesh?> m_billboardMeshes = [];
     private GpuMesh? m_backgroundMesh, m_cubeMesh, m_marineMesh;
@@ -44,6 +46,7 @@ public sealed class WorldRenderer : IDisposable
         m_decalEffect?.Dispose();
         m_aidEffect?.Dispose();
         m_tintTexture?.Dispose();
+        DisposeEffects();
     }
 
     private static void SetCamera(BasicEffect effect, in SceneCamera camera)
@@ -75,11 +78,13 @@ public sealed class WorldRenderer : IDisposable
     public void Draw(GraphicsDevice device, SceneFrame frame, WorldRenderAssets assets, Action<GraphicsDevice>? terrainDrawn = null)
     {
         if (!frame.World) return;
+        ApplyFog(frame, assets);
         DrawBackground(device, frame, assets);
         if (frame.Terrain && assets is { TerrainRenderer: not null, Terrain: not null })
             DrawTerrainPass(device, frame, assets, assets.TerrainRenderer, assets.Terrain, terrainDrawn);
         device.BlendState = BlendState.NonPremultiplied;
         DrawBillboards(device, frame, assets);
+        if (frame.Effects.Enabled) DrawParticles(device, frame, assets);
     }
 
     /// <summary>The panorama: a quad far away whose part of the picture turns with the camera, a whole number of pictures round
@@ -124,18 +129,20 @@ public sealed class WorldRenderer : IDisposable
         Action<GraphicsDevice>? terrainDrawn)
     {
         SetCamera(effect, frame.Camera);
+        var shading = PrepareShading(device, frame, assets, effect);
         long reliefStart = Stopwatch.GetTimestamp();
         int shownBefore = terrain.ReliefChunksShown;
         terrain.UpdateRelief(device, frame.ReliefTarget, frame.ReliefRadius, frame.ReliefBudget);
         if (frame.ReportReliefTiming)
             Console.WriteLine($"GalaxyEggbert: relief: {terrain.ReliefChunksShown - shownBefore} chunk(s), {terrain.ReliefPrimitiveCount} " +
                               $"triangles built in {Stopwatch.GetElapsedTime(reliefStart).TotalMilliseconds} ms.");
-        terrain.DrawOpaque(device, effect);
+        terrain.DrawOpaque(device, effect, shading);
+        if (frame.Effects.Enabled) DrawShadows(device, frame);
         DrawCubes(device, frame, assets);
         if (assets.Grass != null)
         {
             SetCamera(assets.Grass, frame.Camera);
-            terrain.DrawGrass(device, assets.Grass);
+            terrain.DrawGrass(device, m_modelShading ? m_scene.LitWith(assets.Grass.Texture, Matrix.Identity) : assets.Grass);
         }
         if (assets.Models != null)
         {
@@ -155,7 +162,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (var model in frame.EditorStarts) DrawModel(device, frame, assets.Models, model);
         }
         device.RasterizerState = RasterizerState.CullCounterClockwise;
-        terrain.DrawTransparent(device, effect);
+        terrain.DrawTransparent(device, effect, shading);
         terrainDrawn?.Invoke(device);
     }
 
@@ -163,20 +170,25 @@ public sealed class WorldRenderer : IDisposable
     {
         if (assets.Cubes == null) return;
         SetCamera(assets.Cubes, frame.Camera);
+        Effect CubeEffect(in Matrix world)
+        {
+            if (m_modelShading) return m_scene.LitWith(assets.Cubes.Texture, world);
+            assets.Cubes.World = world;
+            return assets.Cubes;
+        }
         var cubeMesh = MakeLitTexturedMeshBuilder();
         foreach (var cube in frame.Cubes) AddCenteredBox(cubeMesh, cube.Center, cube.Size, cube.Faces);
         if (!cubeMesh.Mesh.Empty)
         {
             GpuMesh.Replace(ref m_cubeMesh, UploadLitTexturedMesh(device, cubeMesh.Mesh));
-            m_cubeMesh!.Draw(device, assets.Cubes);
+            m_cubeMesh!.Draw(device, CubeEffect(Matrix.Identity));
         }
         foreach (var piece in frame.CubePieces)
         {
             var pieceMesh = MakeLitTexturedMeshBuilder();
             AddCenteredBox(pieceMesh, Vector3.Zero, Vector3.One, piece.Uv);
-            assets.Cubes.World = piece.World;
             using var gpu = UploadLitTexturedMesh(device, pieceMesh.Mesh);
-            gpu.Draw(device, assets.Cubes);
+            gpu.Draw(device, CubeEffect(piece.World));
         }
         assets.Cubes.World = Matrix.Identity;
     }
@@ -195,6 +207,11 @@ public sealed class WorldRenderer : IDisposable
         }
         model.Model.ComputeBoneTransforms(model.Clip, TimeSpan.FromSeconds(model.Seconds), model.Loop, ref m_bones);
         device.RasterizerState = model.Cull == SceneCull.Clockwise ? RasterizerState.CullClockwise : RasterizerState.CullCounterClockwise;
+        if (m_modelShading && m_scene.PrepareModel(effect, m_bones, model.World, model.Alpha, model.Tinted, model.Tint))
+        {
+            DrawShadedModel(device, frame, effect, model);
+            return;
+        }
         effect.World = model.World;
         effect.View = frame.Camera.View;
         effect.Projection = PixelCentre.Apply(frame.Camera.Projection, device);
@@ -255,7 +272,7 @@ public sealed class WorldRenderer : IDisposable
         {
             if (!PartShown(model, part)) continue;
             effect.CurrentTechnique.Passes[0].Apply();
-            part.Draw(device);
+            if (!m_scene.UltraActive || !DrawSmoothPart(device, part)) part.Draw(device);
         }
         effect.DiffuseColor = diffuse;
         effect.Alpha = alpha;
@@ -275,6 +292,7 @@ public sealed class WorldRenderer : IDisposable
             }
         }
         m_decalEffect ??= new BasicEffect(device) { VertexColorEnabled = false, TextureEnabled = true };
+        SetFog(m_decalEffect, frame.Effects);
         SetCamera(m_decalEffect, frame.Camera);
         if (frame.SignDecalPass)
         {
@@ -309,15 +327,28 @@ public sealed class WorldRenderer : IDisposable
 
     private void DrawBillboards(GraphicsDevice device, SceneFrame frame, WorldRenderAssets assets)
     {
+        bool shadowed = m_modelShading && m_scene.ShadowMapped;
+        foreach (var mesh in m_glowMeshes) mesh.Dispose();
+        m_glowMeshes.Clear();
         while (m_billboardMeshes.Count < frame.Billboards.Count) m_billboardMeshes.Add(null);
         for (int i = 0; i < frame.Billboards.Count; ++i)
         {
             var batch = frame.Billboards[i];
             var effect = SheetEffect(batch.Sheet, assets);
             if (effect == null || batch.Quads.Count == 0) continue;
+            if (shadowed && m_scene.UltraActive)
+            {
+                DrawUltraBillboards(device, batch, effect);
+                continue;
+            }
             var next = UploadTexturedMesh(device, QuadMesh(batch.Quads));
             m_billboardMeshes[i]?.Dispose();
             m_billboardMeshes[i] = next;
+            if (shadowed)
+            {
+                next.Draw(device, m_scene.SpriteWith(effect.Texture, batch.Alpha, 1.0f, Vector3.One));
+                continue;
+            }
             SetCamera(effect, frame.Camera);
             if (batch.Alpha != 1.0f) effect.Alpha = batch.Alpha;
             next.Draw(device, effect);
@@ -325,6 +356,11 @@ public sealed class WorldRenderer : IDisposable
         }
         if (assets.ObjectM == null || frame.Marine.Count == 0) return;
         GpuMesh.Replace(ref m_marineMesh, UploadTexturedMesh(device, QuadMesh(frame.Marine)));
+        if (shadowed)
+        {
+            m_marineMesh!.Draw(device, m_scene.SpriteWith(assets.ObjectM.Texture, 1.0f, 1.0f, MeanGi(frame.Marine)));
+            return;
+        }
         SetCamera(assets.ObjectM, frame.Camera);
         m_marineMesh!.Draw(device, assets.ObjectM);
     }

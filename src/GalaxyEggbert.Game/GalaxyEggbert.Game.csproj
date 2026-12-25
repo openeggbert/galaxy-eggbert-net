@@ -23,6 +23,10 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <!-- The effects' shaders, compiled by tools/shaders/build.sh. -->
+    <EmbeddedResource Include="Shaders/*.fxb" LogicalName="Shaders/%(Filename).fxb" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="GalaxyEggbert.Tests" />
   </ItemGroup>
 </Project>

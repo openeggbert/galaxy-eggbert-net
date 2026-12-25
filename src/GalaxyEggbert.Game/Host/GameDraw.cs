@@ -566,7 +566,6 @@ public sealed partial class GalaxyEggbertGame
             var assets = SceneAssets();
             // Ultra and High draw the world into their own target; Off and Medium straight on the screen.
             bool finish = BeginEffects(device, assets);
-            if (!finish && sceneFrame_.Effects.Enabled) device.Clear(new Color(0, 35, 98)); // the screen again after the shadow map
             if (sceneFrame_.Effects.Enabled) device.DepthStencilState = DepthStencilState.Default;
             worldIntoTarget_ = finish;
             DrawWorld(device, assets);

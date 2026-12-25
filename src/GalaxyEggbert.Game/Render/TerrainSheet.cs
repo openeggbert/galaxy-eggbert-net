@@ -61,6 +61,41 @@ public sealed class TerrainSheet : IDisposable
         }
     }
 
+    /// <summary>Each icon's mean colour, linear (Ultra's light from around).</summary>
+    public Vector3[] TileAlbedos()
+    {
+        var padded = Atlas.Padded;
+        var albedos = new Vector3[1024];
+        for (int type = 0; type < albedos.Length; ++type)
+        {
+            albedos[type] = new Vector3(0.2f, 0.2f, 0.2f);
+            if (type == 0) continue;
+            var uv = Atlas.GetTileUv(type);
+            if (uv.U1 <= uv.U0 || uv.V1 <= uv.V0) continue;
+            albedos[type] = TileAlbedo(Texels, padded.Width, (int)(uv.U0 * padded.Width), (int)(uv.V0 * padded.Height),
+                (int)(uv.U1 * padded.Width), (int)(uv.V1 * padded.Height));
+        }
+        return albedos;
+    }
+
+    /// <summary>The mean colour of an animated tile's frames, linear, with its mean alpha (the effects' water).</summary>
+    public Vector4 MeanTint(params int[] icons)
+    {
+        var padded = Atlas.Padded;
+        var sum = Vector4.Zero;
+        int frames = 0;
+        foreach (int icon in icons)
+        {
+            int x0 = padded.Border + icon % TileAtlas.kPaddedColumns * padded.Pitch;
+            int y0 = padded.Border + icon / TileAtlas.kPaddedColumns * padded.Pitch;
+            var t = TileTint(Texels, padded.Width, x0, y0, x0 + padded.Tile, y0 + padded.Tile);
+            if (t.W <= 0.0f) continue;
+            sum += t;
+            ++frames;
+        }
+        return frames > 0 ? sum / frames : sum;
+    }
+
     public void Dispose()
     {
         Sheet.Dispose();
