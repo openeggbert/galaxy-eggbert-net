@@ -11,7 +11,7 @@ public static class GameVersion
     /// <summary>The time of the program's file, the main menu's small line.</summary>
     public static string BuildStampText()
     {
-        string path = Environment.ProcessPath ?? "";
+        string path = Path.Combine(AppContext.BaseDirectory, "GalaxyEggbert.dll");
         return File.Exists(path) ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
     }
 }

@@ -688,7 +688,7 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     // miss a Shift pressed and let go between two updates).
     private bool typedShiftPending_ = false;
     // The players' galaxies' names for the menu's panel, read again on each return to the menu.
-    private string[] galaxyNames_ = [];
+    private string[] galaxyNames_ = ["", "", ""];
     private bool galaxyNamesStale_ = true;
 
     // The xnjttjpo cheat (BD-0118, Speedy Blupi's XMISSION): the 3D editor on the world being
@@ -969,7 +969,7 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private object? spriteGiTerrain_;
 #endif
     // The two waters' bodies for the effects' water shaders (SceneEffects::water), from the atlas.
-    private Vector4[] waterBodies_ = [];
+    private Vector4[] waterBodies_ = new Vector4[2];
 
 #if EFFECTS
     private Texture2D? ultraSky_;
