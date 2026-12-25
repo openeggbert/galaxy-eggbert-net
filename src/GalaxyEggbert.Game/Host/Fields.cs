@@ -207,6 +207,8 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private static readonly bool forceTouch_ = Env("GALAXY_TOUCH_CONTROLS") is ['1', ..];
     private readonly WorldRenderAssets assets_ = new();
     private TerrainSheet terrainSheet_ = null!;
+    // object-m.png as it is, for what is drawn from it besides the terrain (the lifts, the crates, the effects).
+    private readonly TileAtlas tileAtlas_ = new(TileAtlas.Layout.Sheet, 1);
     private bool jumpKeyWasDown_ = false;
 
     // Real "Bye" farewell freeze (plan.md BLUPI-049) -- the mission to

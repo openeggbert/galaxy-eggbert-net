@@ -146,7 +146,7 @@ public sealed partial class GalaxyEggbertGame
                 marker.Color = def.LevelExit ? new Color(255,100,255) :
                 def.SemanticKind == ObjectSemanticKind.Collectible ? new Color(255,220,60) : new Color(100,255,160);
                 marker.Sheet = visual.TextureSource == ObjectTextureSource.ObjectM ? SceneSheet.ObjectM : SceneSheet.Element;
-                marker.Uv = marker.Sheet == SceneSheet.ObjectM ? terrainSheet_.Atlas.GetTileUv(visual.Icon) : Uv(GetElementIconUv(visual.Icon));
+                marker.Uv = marker.Sheet == SceneSheet.ObjectM ? tileAtlas_.GetTileUv(visual.Icon) : Uv(GetElementIconUv(visual.Icon));
                 frame.XrayMarkers.Add(marker);
             }
             if (!cheatHitbox_) continue;
@@ -428,7 +428,7 @@ public sealed partial class GalaxyEggbertGame
             // Into the water: a splash at its top.
             if (swimming && !momentWasSwimming_)
             {
-                particles.Burst(ParticleKind.Splash, 3, SceneSheet.ObjectM, terrainSheet_.Atlas.GetTileUv(101),
+                particles.Burst(ParticleKind.Splash, 3, SceneSheet.ObjectM, tileAtlas_.GetTileUv(101),
                     feet + new Vector3(0.0f, 0.4f, 0.0f), 14);
             }
             // Under it: a bubble now and then.
@@ -440,7 +440,7 @@ public sealed partial class GalaxyEggbertGame
                 int bubbles = particles.Crossed(14);
                 if (bubbles > 0)
                 {
-                    particles.Burst(ParticleKind.Bubble, 4, SceneSheet.ObjectM, terrainSheet_.Atlas.GetTileUv(103 + (tick / 14) % 4),
+                    particles.Burst(ParticleKind.Bubble, 4, SceneSheet.ObjectM, tileAtlas_.GetTileUv(103 + (tick / 14) % 4),
                         head, bubbles);
                 }
             }
@@ -513,7 +513,7 @@ public sealed partial class GalaxyEggbertGame
                 continue; // drawn as Decor/chenille.rds in the model pass
             }
             Vector3 center = new(obj.CurrentX, ObjectVisualCenterY(obj.CurrentY), obj.CurrentZ);
-            var tileUv = terrainSheet_.Atlas.GetTileUv(visual.Icon);
+            var tileUv = tileAtlas_.GetTileUv(visual.Icon);
             var addBox = (Vector3 boxCenter, Vector3 size, BoxFaces faces) => {
                 frame.Cubes.Add(new SceneCube(boxCenter, size, faces));
             };
@@ -541,7 +541,7 @@ public sealed partial class GalaxyEggbertGame
                 definition.RenderMode == BlockRenderMode.DirectionalCube)
             {
                 BoxFaces faces = new();
-                ConfigureDirectionalCubeFaces(visual.Icon, tileUv, terrainSheet_.Atlas.GetTileUv(107), ref faces);
+                ConfigureDirectionalCubeFaces(visual.Icon, tileUv, tileAtlas_.GetTileUv(107), ref faces);
                 addBox(center, new Vector3(1.0f), faces);
                 continue;
             }
@@ -564,7 +564,7 @@ public sealed partial class GalaxyEggbertGame
             SceneCubePiece cube = new();
             cube.World = Matrix.CreateRotationZ(-piece.RotationDegrees * 3.14159265f / 180.0f) *
                 Matrix.CreateTranslation(piece.X, ObjectVisualCenterY(piece.Y), piece.Z);
-            cube.Uv = terrainSheet_.Atlas.GetTileUv(visual.Icon);
+            cube.Uv = tileAtlas_.GetTileUv(visual.Icon);
             frame.CubePieces.Add(cube);
         }
     }
@@ -1535,7 +1535,7 @@ public sealed partial class GalaxyEggbertGame
                     continue; // drawn as its 3D model
                 }
                 batch.Quads.Add(Quad(new Vector3(obj.CurrentX, ObjectVisualCenterY(obj.CurrentY), obj.CurrentZ),
-                    objectSize, cameraRight, cameraUp, terrainSheet_.Atlas.GetTileUv(visual.Icon),
+                    objectSize, cameraRight, cameraUp, tileAtlas_.GetTileUv(visual.Icon),
                     (int)index, visual.Icon));
             }
             frame.Billboards.Add(batch);
