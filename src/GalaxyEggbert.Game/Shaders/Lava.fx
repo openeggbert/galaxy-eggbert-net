@@ -46,9 +46,18 @@ float4 Fogged(float4 color)
     }
     return color;
 }
+float ExactSin(float x)
+{
+    float k = floor(x * 0.15915494 + 0.5);
+    float small = k * 0.00390625;
+    float r = ((x - k * 6.28125) - k * 0.001953125) + small * 0.00456136202;
+    r = r > 1.5707963 ? 3.1415927 - r : (r < -1.5707963 ? -3.1415927 - r : r);
+    float s = r * r;
+    return r * (1.0 - s * 0.16666667 * (1.0 - s * 0.05 * (1.0 - s * 0.023809524 * (1.0 - s * 0.013888889 * (1.0 - s * 0.0090909091)))));
+}
 float Hash(float2 p)
 {
-    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    return frac(ExactSin(dot(p, float2(127.1, 311.7))) * 43758.5453);
 }
 float Noise(float2 p)
 {

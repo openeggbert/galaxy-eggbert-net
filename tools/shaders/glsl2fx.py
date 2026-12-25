@@ -122,6 +122,22 @@ def raw_strings(path):
 GL_DEPTH = 'gl_Position.z = gl_Position.z * 2.0 - gl_Position.w;'
 
 
+# fxc brings a sine's angle into one turn too roughly for a hash that takes the sine's far digits: the noise was another one
+# than the original's. The turn is taken away in three parts here, each product exact, and the sine is its series.
+# MojoShader writes constants with nine decimals: none is small enough to lose its digits.
+EXACT_SIN = '''
+float ExactSin(float x)
+{
+    float k = floor(x * 0.15915494 + 0.5);
+    float small = k * 0.00390625;
+    float r = ((x - k * 6.28125) - k * 0.001953125) + small * 0.00456136202;
+    r = r > 1.5707963 ? 3.1415927 - r : (r < -1.5707963 ? -3.1415927 - r : r);
+    float s = r * r;
+    return r * (1.0 - s * 0.16666667 * (1.0 - s * 0.05 * (1.0 - s * 0.023809524 * (1.0 - s * 0.013888889 * (1.0 - s * 0.0090909091)))));
+}
+'''
+
+
 def effect(name, title, vertex, fragment, patches=()):
     ins, varyings, uniforms = [], {}, {}
 
@@ -150,6 +166,8 @@ def effect(name, title, vertex, fragment, patches=()):
         if old not in body:
             print(f'{name}: patch does not fit: {old[:70]!r}')
         body = body.replace(old, new)
+    exact = 'frac(sin(' in body  # the noise's hash
+    body = body.replace('frac(sin(', 'frac(ExactSin(')
     vertex, fragment = body.split('@@')
 
     out = [f'// {title}. From the original\'s GLSL (tools/shaders/glsl2fx.py), kept by hand since.\n']
@@ -163,6 +181,8 @@ def effect(name, title, vertex, fragment, patches=()):
     screen = 'gl_FragCoord' in fragment
     for v, kind in varyings.items():
         out.append(f'static {TYPES[kind]} {v};')
+    if exact:
+        fragment = EXACT_SIN + fragment
     out.append('static float4 gl_Position;\nstatic float4 FragColor;')
     if screen:
         out.append('static float2 gl_FragCoord; // the pixel, whole')
