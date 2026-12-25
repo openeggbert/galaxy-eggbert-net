@@ -18,7 +18,7 @@ public static class Program
     public static int Main(string[] args)
     {
         int mission = 1, frames = 0;
-        string shot = "";
+        string shot = "", screens = "";
         for (int i = 0; i < args.Length; ++i)
         {
             if (args[i] == "--shot" && i + 2 < args.Length)
@@ -26,9 +26,10 @@ public static class Program
                 shot = args[++i];
                 frames = int.Parse(args[++i]);
             }
+            else if (args[i] == "--screens" && i + 1 < args.Length) screens = args[++i];
             else mission = int.Parse(args[i]);
         }
-        using var game = new PreviewGame(mission, shot, frames);
+        using var game = new PreviewGame(mission, shot, frames) { Screens = screens };
         game.Run();
         return 0;
     }
@@ -61,6 +62,10 @@ internal sealed class PreviewGame : Microsoft.Xna.Framework.Game
     private readonly Dictionary<string, Texture2D> textures_ = [];
     private readonly Dictionary<string, SkinnedModel> vehicles_ = [];
     private SkinnedModel blupi_ = null!;
+    /// <summary>A folder for pictures of every screen of the overlays.</summary>
+    public string Screens = "";
+    private Hud hud_ = null!;
+    private readonly InputPad pad_ = new();
     private uint revision_;
     private readonly ChaseCameraYaw chase_ = new();
     private readonly Camera camera_ = new();
@@ -140,6 +145,8 @@ internal sealed class PreviewGame : Microsoft.Xna.Framework.Game
         skinned.DirectionalLight1.Direction = new Vector3(0.4f, -0.6f, 0.7f);
         skinned.DirectionalLight2.Enabled = false;
 
+        hud_ = new Hud(GraphicsDevice);
+        pad_.LoadContent(GraphicsDevice);
         blupi_ = Model("avatars3d/blupi");
         foreach (var (_, name, _) in kParkedVehicles) vehicles_[name] = Model("avatars3d/blupi/vehicles/" + name);
         foreach (var name in File.ReadLines("avatars3d/objects/index.txt"))
@@ -538,17 +545,69 @@ internal sealed class PreviewGame : Microsoft.Xna.Framework.Game
             fpsSeconds_ = 0.0;
             fpsFrames_ = 0;
         }
+        var counters = sim_.interaction;
+        hud_.Draw(GraphicsDevice, viewport.Width, viewport.Height, new HudFrame { Lives = counters.Lives() });
         if (shot_.Length != 0 && frame_ == shotFrame_)
         {
-            int w = GraphicsDevice.PresentationParameters.BackBufferWidth, h = GraphicsDevice.PresentationParameters.BackBufferHeight;
-            var pixels = new Color[w * h];
-            GraphicsDevice.GetBackBufferData(pixels);
-            using var texture = new Texture2D(GraphicsDevice, w, h);
-            texture.SetData(pixels);
-            using var file = File.Create(shot_);
-            texture.SaveAsPng(file, w, h);
+            Save(shot_);
+            Exit();
+        }
+        if (Screens.Length != 0 && frame_ == 30)
+        {
+            SaveScreens(viewport.Width, viewport.Height);
             Exit();
         }
         base.Draw(gameTime);
+    }
+
+    private void Save(string path)
+    {
+        int w = GraphicsDevice.PresentationParameters.BackBufferWidth, h = GraphicsDevice.PresentationParameters.BackBufferHeight;
+        var pixels = new Color[w * h];
+        GraphicsDevice.GetBackBufferData(pixels);
+        using var texture = new Texture2D(GraphicsDevice, w, h);
+        texture.SetData(pixels);
+        using var file = File.Create(path);
+        texture.SaveAsPng(file, w, h);
+    }
+
+    private void SaveScreens(int w, int h)
+    {
+        var device = GraphicsDevice;
+        InputPad.InitGamerInfo[] gamers = new InputPad.InitGamerInfo[3];
+        for (int i = 0; i < 3; ++i) gamers[i] = new InputPad.InitGamerInfo { Lives = 3 + i, MainGates = i, SecondaryGates = 5 * i, GalaxyGates = i };
+        var hud = new HudFrame
+        {
+            Lives = 5, Key1 = true, Key2 = true, Key3 = true, Treasures = 2, TotalTreasures = 7, ShowTreasureCounter = true, Bullets = 8,
+            Dynamite = 1, Perso = 3, WaterGauge = 20, PowerGauge = 70, TrainingHint = "This is a hint of the training, shown over the world.",
+            GameSpeed = GameSpeed.OneAndHalf, AnimIcon = 0, AnimOpacity = 0.5f, Objective = new ObjectiveHint { Distance = 12.4f },
+        };
+        var slots = new List<InputPad.DemoSlotInfo>();
+        for (int i = 0; i < 10; ++i) slots.Add(new InputPad.DemoSlotInfo { Recorded = i < 3 });
+        (string Name, Action Draw)[] screens =
+        [
+            ("hud", () => hud_.Draw(device, w, h, hud)),
+            ("play", () => pad_.DrawPlay(device, w, h)),
+            ("init", () => pad_.DrawInit(device, w, h, 5.0f, 1, gamers, versionText: "Version 0.1.0", buildText: "2026-12-25")),
+            ("setup", () => pad_.DrawSetup(device, w, h, true, false, true, false, true, 0, 80, 50, 50, 5.0f)),
+            ("pause", () => pad_.DrawPause(device, w, h, true, true, 5.0f, showRecord: true, showOriginal: true)),
+            ("resume", () => pad_.DrawResume(device, w, h, 5.0f)),
+            ("win", () => pad_.DrawWinLost(device, w, h, true, 5.0f)),
+            ("lost", () => pad_.DrawWinLost(device, w, h, false, 5.0f)),
+            ("language", () => pad_.DrawLanguagePicker(device, w, h)),
+            ("help", () => pad_.DrawControlsHelp(device, w, h)),
+            ("cheats", () => pad_.DrawControlsHelp(device, w, h, true)),
+            ("slots", () => pad_.DrawDemoSlots(device, w, h, slots, "A message")),
+            ("wait", () => pad_.DrawWait(device, w, h, 2.0f)),
+            ("goodbye", () => pad_.DrawGoodbye(device, w, h, 1.0f, false)),
+            ("debug", () => pad_.DrawDebug(device, w, h, ["pos: 1.0 2.0 3.0", "vel: 0.1 0.2 0.3", "time: 5 s (300 ticks)"], false)),
+        ];
+        Directory.CreateDirectory(Screens);
+        foreach (var (name, draw) in screens)
+        {
+            device.Clear(new Color(70, 110, 150));
+            draw();
+            Save(Path.Combine(Screens, name + ".png"));
+        }
     }
 }
