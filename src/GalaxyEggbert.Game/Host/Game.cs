@@ -71,6 +71,7 @@ public sealed partial class GalaxyEggbertGame
     {
         Window.Title = "Galaxy Eggbert";
         Window.AllowUserResizing = true;
+        IsMouseVisible = true; // FNA hides the cursor unless told so, CNA shows it
         perfEnabled_ = Env("GALAXY_PERF") is ['1', ..];
         modelCulling_ = Env("GALAXY_MODEL_CULL") is not ['0', ..];
         sound_ = new Sound(soundDevice_);
