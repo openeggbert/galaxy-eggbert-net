@@ -9,6 +9,7 @@ using Microsoft.Xna.Framework.Input.Touch;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using GalaxyEggbert.Def;
+using GalaxyEggbert.Net;
 using GalaxyEggbert.Worlds;
 using GalaxyEggbert.Engine;
 using Microsoft.Xna.Framework;
@@ -228,7 +229,6 @@ public sealed partial class GalaxyEggbertGame
     }
 
     // The other players' names over their heads (GalaxyEggbertGameDraw.cpp).
-#if MULTIPLAYER
     private void DrawNetNames(GraphicsDevice device, int viewportW, int viewportH)
     {
         // The other players' names over their heads, in their colours (a Galaxy addition, the owner's
@@ -246,8 +246,8 @@ public sealed partial class GalaxyEggbertGame
         {
             var peer = n.Peers[i];
             var p = peer.Pose;
-            if (!peer.Present || !peer.HasPose || (p.Flags & Net.kPoseHidden) != 0 ||
-                p.Aura == ToRaw(SecretPower.Hide))
+            if (!peer.Present || !peer.HasPose || (p.Flags & NetProtocol.kPoseHidden) != 0 ||
+                p.Aura == (byte)SecretPower.Hide)
                 continue;
             float t = NetPoseBlend(n, i);
             Vector3 at = new(peer.Previous.X + (p.X - peer.Previous.X) * t, peer.Previous.Y + (p.Y - peer.Previous.Y) * t + 0.7f,
@@ -261,13 +261,10 @@ public sealed partial class GalaxyEggbertGame
             if (x < -50.0f || x > (float)viewportW + 50.0f || y < -20.0f || y > (float)viewportH + 20.0f)
                 continue;
             labels.Add(new(x + 1.2f * s, y + 1.2f * s, peer.Name, new Vector3(0.0f)));
-            labels.Add(new(x, y, peer.Name, kTeamColours[peer.Team % Net.kTeams]));
+            labels.Add(new(x, y, peer.Name, kTeamColours[peer.Team % NetProtocol.kTeams]));
         }
         inputPad_.DrawLabels(device, viewportW, viewportH, labels);
     }
-#else
-    private void DrawNetNames(GraphicsDevice device, int viewportW, int viewportH) { }
-#endif
 
     private void DrawDiagnostics(GraphicsDevice device, int w, int h)
     {
@@ -810,50 +807,45 @@ public sealed partial class GalaxyEggbertGame
                     inputPad_.DrawActiveCheats(device, viewport.Width, viewport.Height,
                 [demoNotice_]);
             }
-#if MULTIPLAYER
             else if (NetSpectating())
             {
                 // The spectator (Q-022): the world under the one watched, his name, the notices.
-                var watched = net_.Peers[(int)net_.Watched];
+                var watched = net_!.Peers[net_.Watched];
                 List<string> lines = [TrCount("Watching {0}  ({1} life)", "Watching {0}  ({1} lives)", watched.Lives,
-                    new(watched.Name, Std.ToString(watched.Lives))),
+                    watched.Name, Std.ToString(watched.Lives)),
                     Tr("Left / right: another player.  Space: the results.")];
                 var notices = NetNotices();
                 lines.AddRange(notices);
                 inputPad_.DrawActiveCheats(device, viewport.Width, viewport.Height, lines);
                 DrawNetNames(device, viewport.Width, viewport.Height);
             }
-#endif
             else if (phase_ == GamePhase.Win || phase_ == GamePhase.Lost)
             {
                 inputPad_.DrawWinLost(device, viewport.Width, viewport.Height,
                     phase_ == GamePhase.Win, phaseTimeSeconds_);
-#if MULTIPLAYER
                 if (NetMatchActive())
                 {
                     // The match's results under the original's text (Q-021).
                     List<string> lines = [];
                     bool won = phase_ == GamePhase.Win;
-                    if (net_.TimeUp)
+                    if (net_!.TimeUp)
                     {
                         // The time limit's end (Q-022): a first place alone or shared.
                         int firsts = 0;
-                        foreach (var place in net_.FinalPlaces) firsts += place == 1;
-                        lines.Add(Tr(!won ? Net.kTextTimeUp
-                            : firsts > 1 ? Net.kTextTimeUpShared
-                            : Net.kTextTimeUpWon));
+                        foreach (var place in net_.FinalPlaces) if (place == 1) ++firsts;
+                        lines.Add(Tr(!won ? NetTexts.kTextTimeUp
+                            : firsts > 1 ? NetTexts.kTextTimeUpShared
+                            : NetTexts.kTextTimeUpWon));
                     }
-                    else if (won) lines.Add(Tr(Net.kTextWon));
+                    else if (won) lines.Add(Tr(NetTexts.kTextWon));
                     if (NetHostHoldsClock())
                         lines.Add(TrFormat("The others play on: time left {0} (the host waits for the end).",
-                    new(Net.ClockText(net_.LimitSeconds - net_.MatchSeconds))));
+                    NetTexts.ClockText(net_.LimitSeconds - net_.MatchSeconds)));
                     var results = NetResultLines();
                     lines.AddRange(results);
                     inputPad_.DrawActiveCheats(device, viewport.Width, viewport.Height, lines);
                 }
-                else 
-#endif
-                if (demoNoticeSeconds_ > 0.0f)
+                else if (demoNoticeSeconds_ > 0.0f)
                     inputPad_.DrawActiveCheats(device, viewport.Width, viewport.Height,
                 [demoNotice_]);
             }

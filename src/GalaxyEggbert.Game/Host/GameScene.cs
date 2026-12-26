@@ -9,6 +9,7 @@ using Microsoft.Xna.Framework.Input.Touch;
 using Microsoft.Xna.Framework.Input;
 using System.Collections.Generic;
 using GalaxyEggbert.Def;
+using GalaxyEggbert.Net;
 using GalaxyEggbert.Worlds;
 using GalaxyEggbert.Engine;
 using Microsoft.Xna.Framework;
@@ -1213,7 +1214,6 @@ public sealed partial class GalaxyEggbertGame
     }
 
     // The other players' Blupis, in their colours (GalaxyEggbertGameScene.cpp).
-#if MULTIPLAYER
     private void AppendSceneNetPlayers(List<SceneModel> opaque, List<SceneModel> translucent)
     {
         // A network game's other Blupis (the original draws them only, decblock.cpp:1252-1282): each
@@ -1222,37 +1222,37 @@ public sealed partial class GalaxyEggbertGame
         if (!NetMatchActive() || !blupiModelLoaded_ || assets_.Models == null || blupiModel_ == null ||
             phase_ == GamePhase.Editor)
             return;
-        var n = net_.Value;
+        var n = net_!;
         for (int index = 0; index < n.Peers.Count; ++index)
         {
             var peer = n.Peers[index];
             var p = peer.Pose;
             // Hidden by the drink, he is not drawn on the others' screens at all (SEC_HIDE,
             // decblock.cpp:1696).
-            if (!peer.Present || !peer.HasPose || (p.Flags & Net.kPoseHidden) != 0 ||
-                p.Aura == ToRaw(SecretPower.Hide) || p.Clip >= n.ClipNames.Count)
+            if (!peer.Present || !peer.HasPose || (p.Flags & NetProtocol.kPoseHidden) != 0 ||
+                p.Aura == (byte)SecretPower.Hide || p.Clip >= n.ClipNames.Count)
                 continue;
-            string& clip = n.ClipNames[p.Clip];
+            string clip = n.ClipNames[p.Clip];
             if (!blupiModel_!.Clips.ContainsKey(clip)) continue;
             var q = peer.Previous;
             float t = NetPoseBlend(n, index);
-            var lerp = (float a, float b) => { return a + (b - a) * t; };
+            float lerp(float a, float b) => a + (b - a) * t;
             SceneModel body = new();
             body.Model = blupiModel_;
             body.Clip = clip;
             body.Seconds = (double)(p.ClipSeconds) + Std.Min(peer.Age, 0.25f);
-            body.World = Matrix(p.World[0], p.World[1], p.World[2], 0.0f, p.World[3], p.World[4], p.World[5], 0.0f,
+            body.World = new Matrix(p.World[0], p.World[1], p.World[2], 0.0f, p.World[3], p.World[4], p.World[5], 0.0f,
                 p.World[6], p.World[7], p.World[8], 0.0f, lerp(q.World[9], p.World[9]),
                 lerp(q.World[10], p.World[10]), lerp(q.World[11], p.World[11]), 1.0f);
             body.Alpha = (float)p.Alpha / 255.0f;
             body.Translucent = body.Alpha < 1.0f;
-            if ((p.Flags & (Net.kPoseCharred | Net.kPoseGlued)) != 0)
+            if ((p.Flags & (NetProtocol.kPoseCharred | NetProtocol.kPoseGlued)) != 0)
             {
                 body.Tinted = true;
-                body.Tint = (p.Flags & Net.kPoseGlued) != 0 ? new Vector3(0.20f, 0.32f, 0.03f)
+                body.Tint = (p.Flags & NetProtocol.kPoseGlued) != 0 ? new Vector3(0.20f, 0.32f, 0.03f)
                     : new Vector3(0.07f);
             }
-            Texture2D face = BlupiFaceFor(clip, body.Seconds);
+            Texture2D? face = BlupiFaceFor(clip, body.Seconds);
             foreach (var part in blupiModel_.Parts)
                 body.PartTextures.Add(TeamTexture(peer.Team, face != null && part.Name == blupiFacePart_ ? face : part.Texture));
             var bucket = body.Translucent ? translucent : opaque;
@@ -1274,9 +1274,6 @@ public sealed partial class GalaxyEggbertGame
             }
         }
     }
-#else
-    private void AppendSceneNetPlayers(List<SceneModel> opaque, List<SceneModel> translucent) { }
-#endif
 
     private void AppendSceneEditorStarts(List<SceneModel> models)
     {
