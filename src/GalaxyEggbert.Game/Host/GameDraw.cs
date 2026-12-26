@@ -563,11 +563,18 @@ public sealed partial class GalaxyEggbertGame
             // Ultra draws the world at the window's own pixels, not the 800x480 logical surface's (which
             // CNA scales up to the window); the HUD after it stays on the logical surface. Its frames are
             // moved by a fraction of a pixel each (the TAA's samples).
+            int targetW = 0, targetH = 0;
+            if (sceneFrame_.Effects.Ultra)
+            {
+                var client = Window.ClientBounds;
+                targetW = client.Width;
+                targetH = client.Height;
+                sceneFrame_.Camera.Projection = ultraFinish_.Jitter(sceneFrame_.Camera.Projection, targetW, targetH);
+            }
             var assets = SceneAssets();
-            // Ultra and High draw the world into their own target; Off and Medium straight on the screen.
-            bool finish = BeginEffects(device, assets);
+            var finish = BeginEffects(device, assets, targetW, targetH);
             if (sceneFrame_.Effects.Enabled) device.DepthStencilState = DepthStencilState.Default;
-            worldIntoTarget_ = finish;
+            worldIntoTarget_ = finish != Finish.None;
             DrawWorld(device, assets);
             // The editor's gizmos with the world, against its depth (in the effects' target when there is one).
             if (phase_ == GamePhase.Editor && !worldEditor_.IsBrowsing())
@@ -575,7 +582,7 @@ public sealed partial class GalaxyEggbertGame
                 worldEditor_.DrawWorldOverlays(device, camera_, worldRuntime_.GetWorld());
             }
             worldIntoTarget_ = false;
-            if (finish) EndEffects(device);
+            EndEffects(device, finish);
             sceneFrame_.Camera.Projection = camera_.Projection; // aids use the unjittered view
             worldRenderer_.DrawAids(device, sceneFrame_, assets);
         }
@@ -596,8 +603,8 @@ public sealed partial class GalaxyEggbertGame
     // The game's loaded content the world is drawn with, lent to the renderer.
     private WorldRenderAssets SceneAssets()
     {
-        var assets = assets_;
-        return assets;
+        assets_.Ultra = UltraAssetsForFrame(GraphicsDevice);
+        return assets_;
     }
 
     // DrawFrame's parts (GalaxyEggbertGameDraw.cpp): the 3D world, then the HUD, menus and editor

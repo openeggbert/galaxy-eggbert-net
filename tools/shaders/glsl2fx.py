@@ -201,7 +201,7 @@ def effect(name, title, vertex, fragment, patches=()):
     head = 'float2 pixel_ : VPOS' if screen else ''
     out.append(f'}}\n\nfloat4 PS({(head + reads) if screen else reads[2:]}) : COLOR0\n{{')
     if screen:
-        out.append('    gl_FragCoord = pixel_;')
+        out.append('    gl_FragCoord = floor(pixel_); // whole in Direct3D, the middle in MojoShader')
     out += [f'    {n} = {n}_;' for n in varyings]
     out.append('    PixelMain();\n    return FragColor;\n}\n')
     out.append('technique Main\n{\n    pass Pass0\n    {\n        VertexShader = compile vs_3_0 VS();\n        PixelShader = compile ps_3_0 PS();\n    }\n}\n')
@@ -232,11 +232,42 @@ SHADOW = [
 ]
 
 
+# Ultra: the picture lies the other way round, so its derivative downwards is turned; the occlusion is read at the pixel itself; whole
+# numbers are floats in shader model 3.
+ULTRA = SHADOW + [
+    ('float3 dp2 = ddy(vWorld);', 'float3 dp2 = -ddy(vWorld);'),
+    ('float2 duv2 = ddy(uv);', 'float2 duv2 = -ddy(uv);'),
+    ('texelFetch(uScreenOcclusion, ((int2)(gl_FragCoord.xy)), 0)', 'tex2Dlod(uScreenOcclusion, float4((gl_FragCoord.xy + 0.5) * uScreenTexel, 0.0, 0.0))'),
+]
+RELIEF = [
+    ('float3 ReliefGi(float3 n)', 'float3 ReliefRow(float across, float row)\n{\n    return tex2Dlod(uReliefGi, float4((across + 0.5) / 64.0, (row + 0.5) / 48.0, 0.0, 0.0)).rgb;\n}\nfloat3 ReliefGi(float3 n)'),
+    ('int3 c = clamp(((int3)(floor(vWorld - n * 0.3 - uReliefGiBox.xyz))), ((int3)(0)), ((int3)(7)));', 'float3 c = clamp(floor(vWorld - n * 0.3 - uReliefGiBox.xyz), 0.0, 7.0);'),
+    ('int across = c.x + 8 * c.z;', 'float across = c.x + 8.0 * c.z;'),
+    ('texelFetch(uReliefGi, int2(across, c.y + 8 * (n.x > 0.0 ? 1 : 0)), 0).rgb', 'ReliefRow(across, c.y + 8.0 * (n.x > 0.0 ? 1.0 : 0.0))'),
+    ('texelFetch(uReliefGi, int2(across, c.y + 8 * (n.y > 0.0 ? 3 : 2)), 0).rgb', 'ReliefRow(across, c.y + 8.0 * (n.y > 0.0 ? 3.0 : 2.0))'),
+    ('texelFetch(uReliefGi, int2(across, c.y + 8 * (n.z > 0.0 ? 5 : 4)), 0).rgb', 'ReliefRow(across, c.y + 8.0 * (n.z > 0.0 ? 5.0 : 4.0))'),
+]
+GEOMETRY = [('cross(ddx(vView), ddy(vView))', 'cross(ddx(vView), -ddy(vView))')]
+
+
+def sprite_ultra_vertex(text, colored):
+    found = re.search(r'std::string SpriteUltraVertex\(.*?source \+= R"\((.*?)\)";.*?source \+= R"\((.*?)\)";', text, re.S)
+    head = ('\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec4 aColor;\nlayout(location = 2) in vec2 aTexCoord;\n' if colored
+            else '\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec2 aTexCoord;\n')
+    return head + found[1] + ('    vColor = aColor;\n' if colored else '    vColor = vec4(1.0);\n') + found[2]
+
+
+def geometry_terrain_vertex(text):
+    return ('\nlayout(location = 0) in vec3 aPosition;\nlayout(location = 1) in vec2 aTexCoord;\n' +
+            re.search(r'std::string GeometryTerrainVertex.*?R"\((.*?)\)"', text, re.S)[1])
+
+
 def main():
     scene, surface, post = raw_strings('SceneShaders.cpp'), raw_strings('SurfaceShaders.cpp'), raw_strings('PostProcess.cpp')
     waves = raw_strings('WaterWaves.hpp')['kWaterWavesGlsl']
     text = open(SOURCE + 'SceneShaders.cpp').read()
     light, pack, skin = scene['kLighting'], scene['kPack'], scene['kSkin']
+    ultra, geometry = scene['kUltraLighting'], scene['kGeometryCommon']
     common, vertex = surface['kSurfaceCommon'], surface['kSurfaceVertex']
     screen = ('\nlayout(location = 0) in vec3 aPos;\nlayout(location = 1) in vec2 aTexCoord;\nout vec2 TexCoord;\nvoid main()\n{\n'
               '    gl_Position = vec4(aPos, 1.0);\n    TexCoord = aTexCoord;\n}\n')
@@ -251,6 +282,18 @@ def main():
         'Sprite': ('The billboards', scene['kSpriteVertex'], light + scene['kSpriteFragment'], SHADOW),
         'Water': ('The water', vertex, common + waves + surface['kWaterBody'] + surface['kWaterFragment']),
         'Lava': ('The lava', vertex, common + surface['kLavaFragment']),
+        'TerrainUltraOccluded': ('Ultra: the terrain with the light from around it', terrain_vertex(text, True, True), light + ultra + scene['kTerrainUltraFragment'], ULTRA + RELIEF),
+        'TerrainUltraLit': ('Ultra: the terrain\'s reliefs, the grass and the cubes', terrain_vertex(text, False, True), light + ultra + scene['kTerrainUltraFragment'], ULTRA + RELIEF),
+        'ModelUltra': ('Ultra: the models', skin + scene['kModelVertex'], light + scene['kModelFragment'] + ultra + scene['kModelUltraMain'], ULTRA),
+        'SpriteUltra': ('Ultra: the billboards', sprite_ultra_vertex(text, False), light + ultra + scene['kSpriteUltraFragment'], ULTRA),
+        'ParticleUltra': ('Ultra: the particles', sprite_ultra_vertex(text, True), light + ultra + scene['kSpriteUltraFragment'], ULTRA),
+        'GeometrySolid': ('Ultra: what each pixel shows', scene['kGeometrySolidVertex'], geometry + scene['kGeometrySolidFragment'], GEOMETRY),
+        'GeometryCutout': ('Ultra: what each pixel shows, the cutouts', scene['kGeometryCutoutVertex'], geometry + scene['kGeometryCutoutFragment'], GEOMETRY),
+        'GeometrySkinned': ('Ultra: what each pixel shows, the models', skin + scene['kGeometrySkinnedVertex'], geometry + scene['kGeometrySolidFragment'], GEOMETRY),
+        'GeometryTerrain': ('Ultra: what each pixel shows, the terrain', geometry_terrain_vertex(text), geometry + scene['kGeometryTerrainFragment'], GEOMETRY),
+        'GeometryWater': ('Ultra: what each pixel shows, the water', scene['kGeometryWaterVertex'], geometry + waves + scene['kGeometryWaterFragment'], GEOMETRY),
+        'WaterUltra': ('Ultra: the water', vertex, common + surface['kSurfaceUltra'] + waves + surface['kWaterBody'] + surface['kWaterUltraFragment']),
+        'LavaUltra': ('Ultra: the lava', vertex, common + surface['kSurfaceUltra'] + surface['kLavaUltraFragment']),
         'Bright': ('The glow: what shines', screen, post['kBrightFragment']),
         'Blur': ('The glow: blurred one way', screen, post['kBlurFragment']),
         'Composite': ('The glow laid over the picture', screen, post['kCompositeFragment']),

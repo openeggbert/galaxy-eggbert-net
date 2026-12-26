@@ -971,7 +971,10 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private Vector4[] waterBodies_ = new Vector4[2];
 
     private readonly UltraSceneAssets ultraAssets_ = new();
+    private SkyEnvironment? ultraSkyData_;
+    private Texture2D? ultraSky_;
     private readonly PostProcess postProcess_ = new();
+    private readonly UltraFinish ultraFinish_ = new(); // Ultra's, in place of postProcess_
 
 
     private bool worldIntoTarget_ = false; // the world is being drawn into postProcess_'s target

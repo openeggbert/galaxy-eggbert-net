@@ -269,6 +269,7 @@ public sealed partial class GalaxyEggbertGame
         if (!backgroundLoaded_)
         {
             Log($"no background image ({path} not found) — falling back to flat clear color.");
+            BuildUltraSky(null, 0, 0);
             return;
         }
         var texture = ScaledTexture(path);
@@ -287,6 +288,8 @@ public sealed partial class GalaxyEggbertGame
         }
         if (count > 0)
             backgroundHaze_ = new Vector3((float)((double)r / count / 255.0), (float)((double)g / count / 255.0), (float)((double)b / count / 255.0));
+        for (int i = 3; i < rgba.Length; i += 4) rgba[i] = 255;
+        BuildUltraSky(rgba, width, height);
         Log($"background loaded — {path} ({width}x{height} px).");
     }
 
