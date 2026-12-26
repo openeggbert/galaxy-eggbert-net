@@ -406,8 +406,9 @@ public sealed class NetSession : IDisposable
     {
         if (socket_ == null) return;
         // What was sent last (the last death's PK_LOST, a chat line) has a moment to arrive before the
-        // session closes: 150 ms at most (and a simulated latency there and back).
-        double until = Now + 0.15 + 2.0 * latency_;
+        // session closes: one answer's time on a good network, a second at most on a bad one, which loses
+        // some of it and needs it sent again.
+        double until = Now + 1.0 + 2.0 * latency_;
         while (connections_.Exists(c => !c.Link.Idle) && Now < until)
         {
             Service();
@@ -693,7 +694,6 @@ public sealed class NetSession : IDisposable
                     continue; // one who is gone; a datagram larger than any of ours
                 }
                 handle(buffer_[..length], (IPEndPoint)from);
-                if (socket != socket_ && socket != answering_ && socket != searching_ && socket_ != null) return;
             }
         }
         catch (SocketException failure) when (failure.SocketErrorCode == SocketError.WouldBlock)

@@ -563,6 +563,7 @@ public sealed partial class GalaxyEggbertGame
         // Game1.cpp:205-208: a clean exit deletes CurrentWrite (not during a demo: DeleteResumeFile()).
         DeleteResumeFile();
         CheckWarpSave("at exit");
+        net_?.Session.Dispose(); // the others are told, what was sent last arrives
         base.OnExiting(sender, args);
     }
 
