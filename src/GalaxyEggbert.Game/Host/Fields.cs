@@ -289,7 +289,14 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private float chaseZoomLingerSeconds_ = 0.0f;
     // The Setup's accelerometer (OR-0010): started while the setting is on and the device has
     // one; its sideways tilt steers as the pad's horizontal axis (InputPad.cpp:1932-1969).
-    // Device support, probed once in the constructor; a failed Start also disables live reads.
+    // Device support, asked for once a second (a controller with a sensor may come later); a failed
+    // Start disables live reads.
+    private readonly ITiltSensor tilt_;
+    private bool tiltSupported_ = false, tiltFailed_ = false, tiltRunning_ = false, tiltReported_ = false;
+    private bool tiltReading_ = false;        // its readings arriving
+    private int tiltTicksWithoutData_ = 0;
+    private double tiltAskedAt_ = double.NegativeInfinity;
+    private bool resumeAccelWarmStart_ = false; // a game just resumed goes on tilted as it was
     private int accelTurnsReported_ = 0; // the first few turns it starts, logged
     private bool accelLastState_ = false;
     private bool accelWaitZero_ = true;
@@ -482,6 +489,9 @@ public sealed partial class GalaxyEggbertGame : Microsoft.Xna.Framework.Game
     private ulong loadedMissionHash_ = 0;
     private ResumeLog? pendingResume_ = null;
     private ResumeInput tickInput_ = new();
+#if !FNA && !DESKTOP
+    private readonly TouchMouse touchMouse_ = new();
+#endif
     private readonly Queue<char> pendingCheatLetters_ = new();
     private readonly GalaxyEggbert.Editor.EditorCommandKeys editorCommandKeys_ = new();
     private bool missionStartPending_ = false;

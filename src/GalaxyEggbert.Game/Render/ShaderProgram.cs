@@ -15,10 +15,18 @@ public sealed class ShaderProgram : Effect
     public Matrix World = Matrix.Identity, View = Matrix.Identity, Projection = Matrix.Identity;
 
     private readonly EffectParameter? m_world, m_view, m_projection;
+#if !FNA
+    /// <summary>MonoGame and KNI bind what a sampler's own parameter holds, not what is in the device's unit.</summary>
+    private readonly EffectParameter?[] m_samplers = new EffectParameter?[kUnits];
+#endif
     private readonly Texture?[] m_textures = new Texture?[kUnits];
 
-    private ShaderProgram(GraphicsDevice device, byte[] code) : base(device, code)
+    private ShaderProgram(GraphicsDevice device, string name, byte[] code) : base(device, code)
     {
+        Name = name;
+#if !FNA
+        foreach (var (unit, sampler) in ShaderSamplers.Of(name)) m_samplers[unit] = Parameters[sampler];
+#endif
         m_world = Parameters["World"];
         m_view = Parameters["View"];
         m_projection = Parameters["Projection"];
@@ -29,11 +37,11 @@ public sealed class ShaderProgram : Effect
     {
         try
         {
-            using var stream = typeof(ShaderProgram).Assembly.GetManifestResourceStream("Shaders/" + name + ".fxb") ??
-                               throw new FileNotFoundException("Shaders/" + name + ".fxb");
+            using var stream = typeof(ShaderProgram).Assembly.GetManifestResourceStream("Shaders/" + name) ??
+                               throw new FileNotFoundException("Shaders/" + name);
             var code = new byte[stream.Length];
             stream.ReadExactly(code);
-            return new ShaderProgram(device, code) { Name = name };
+            return new ShaderProgram(device, name, code);
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or NotSupportedException or NullReferenceException)
         {
@@ -62,7 +70,12 @@ public sealed class ShaderProgram : Effect
         m_view?.SetValue(View);
         m_projection?.SetValue(Projection);
         for (int unit = 0; unit < kUnits; ++unit)
-            if (m_textures[unit] is { IsDisposed: false } texture) GraphicsDevice.Textures[unit] = texture;
+            if (m_textures[unit] is { IsDisposed: false } texture)
+#if FNA
+                GraphicsDevice.Textures[unit] = texture;
+#else
+                m_samplers[unit]?.SetValue(texture);
+#endif
     }
 }
 

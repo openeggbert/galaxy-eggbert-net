@@ -5,7 +5,7 @@ using GalaxyEggbert.Game;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using static GalaxyEggbert.Editor.CustomWorldStorage;
-using static GalaxyEggbert.Editor.PlatformFiles;
+using static GalaxyEggbert.Game.PlatformFiles;
 
 namespace GalaxyEggbert.Editor;
 

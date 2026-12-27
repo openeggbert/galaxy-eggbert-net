@@ -73,7 +73,7 @@ public sealed partial class GalaxyEggbertGame
     private static string? NetVariable(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value : null;
     private static string[] NetPlaceNames => ["-", TrMark("1st"), TrMark("2nd"), TrMark("3rd"), TrMark("4th")];
 
-    private static bool NetAvailable() => true;
+    private static bool NetAvailable() => !OperatingSystem.IsBrowser(); // a web page has no UDP
     private bool NetMatchActive() => net_ is { Match: true };
     private bool NetScreenShown() => net_ != null && net_.Screen != NetGame.ScreenKind.None;
     private int NetTeam() => NetMatchActive() ? net_!.Team : 0; // his team's colour in a match, 0 otherwise

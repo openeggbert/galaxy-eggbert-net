@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same game over KNI (OpenGL, SDL2): GalaxyEggbert.Game's sources. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);KNI;DESKTOP</DefineConstants>
+  </PropertyGroup>
+  <Import Project="../GalaxyEggbert.Game/Game.props" />
+  <ItemGroup>
+    <PackageReference Include="nkast.Kni.Platform.SDL2.GL" Version="$(KniVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,17 +1,28 @@
 using System;
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 
 namespace GalaxyEggbert.Game;
 
-/// <summary>The version of the game this port follows, and when this program was built.</summary>
+/// <summary>The game's version (VERSION.txt, written into the program by the build) and when it was built.</summary>
 public static class GameVersion
 {
-    public static string VersionString() => "0.5.0";
+    public static string VersionString() => Written("GameVersion");
 
-    /// <summary>The time of the program's file, the main menu's small line.</summary>
+    /// <summary>The main menu's small line, in the local time: a release's own (BuildTime), else the time of the program's file.</summary>
     public static string BuildStampText()
     {
-        string path = Path.Combine(AppContext.BaseDirectory, "GalaxyEggbert.dll");
-        return File.Exists(path) ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "";
+        if (!DateTime.TryParse(Written("BuildTime"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time))
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "GalaxyEggbert.dll");
+            if (!File.Exists(path)) return "";
+            time = File.GetLastWriteTime(path);
+        }
+        return time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
     }
+
+    private static string Written(string key) =>
+        typeof(GameVersion).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == key)?.Value ?? "";
 }

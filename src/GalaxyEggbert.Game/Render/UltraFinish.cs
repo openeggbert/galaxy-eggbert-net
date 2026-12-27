@@ -29,6 +29,12 @@ public sealed class UltraFinish : IDisposable
     /// <summary>GALAXY_ULTRA_FRAME holds the frame's index, and with it the noise and the samples: for comparing pictures.</summary>
     private static readonly int s_heldFrame = SaveData.Atoi(Environment.GetEnvironmentVariable("GALAXY_ULTRA_FRAME") ?? "-1");
     private uint m_frame = s_heldFrame < 0 ? 0u : (uint)s_heldFrame;
+
+    /// <summary>Makes the next frame this one: the noise and the samples come from the index.</summary>
+    public void HoldFrame(int frame)
+    {
+        if (s_heldFrame < 0) m_frame = (uint)frame;
+    }
     private Vector3 m_gradeSky;
 
     private RenderTarget2D? m_scene, m_graded, m_geometry, m_occlusionRaw, m_occlusionAcross, m_occlusionSmooth, m_reflection, m_air;
@@ -88,7 +94,11 @@ public sealed class UltraFinish : IDisposable
             DisposeTargets();
             RenderTarget2D Target(int w, int h, SurfaceFormat format, bool depth = false) => new(device, Std.Max(1, w), Std.Max(1, h), false, format,
                 depth ? DepthFormat.Depth24Stencil8 : DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+#if FNA
             const SurfaceFormat hdr = SurfaceFormat.HdrBlendable;
+#else
+            const SurfaceFormat hdr = SurfaceFormat.HalfVector4; // what HdrBlendable is; neither engine takes that name for a target
+#endif
             m_scene = Target(width, height, hdr, true);
             for (int i = 0, size = 64; i < m_luminance.Length; ++i, size /= 4) m_luminance[i] = Target(size, size, hdr);
             for (int i = 0; i < 2; ++i) m_exposure[i] = Target(1, 1, hdr);

@@ -208,6 +208,7 @@ public sealed class WorldEditor
     private float flySpeed_ = 15.0f; // units/second
 
     private bool mouseLookHeldLastFrame_ = false;
+    private readonly MouseLook mouseLook_ = new();
     private int lastScrollWheelValue_ = 0;
     private bool hasLastScrollWheelValue_ = false;
 
@@ -840,17 +841,18 @@ public sealed class WorldEditor
         bool rightHeld = mouse.RightButton == ButtonState.Pressed;
         if (rightHeld && !mouseLookHeldLastFrame_)
         {
-            Mouse.IsRelativeMouseModeEXT = true;
+            mouseLook_.Begin(mouse);
         }
         else if (!rightHeld && mouseLookHeldLastFrame_)
         {
-            Mouse.IsRelativeMouseModeEXT = false;
+            mouseLook_.End();
         }
         else if (rightHeld)
         {
-            yaw_ += (float)mouse.X * kMouseLookRadiansPerPixel;
+            var moved = mouseLook_.Moved(mouse);
+            yaw_ += (float)moved.X * kMouseLookRadiansPerPixel;
             pitch_ = Std.Clamp(
-                pitch_ - (float)mouse.Y * kMouseLookRadiansPerPixel,
+                pitch_ - (float)moved.Y * kMouseLookRadiansPerPixel,
                 -kPitchLimit, kPitchLimit);
         }
         mouseLookHeldLastFrame_ = rightHeld;

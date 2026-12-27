@@ -266,6 +266,7 @@ public sealed partial class GalaxyEggbertGame
         if (replayRun_ != resumeLog_.Runs.Count) return;
         replayingResume_ = false;
         sound_.SetReplayMuted(false);
+        resumeAccelWarmStart_ = true;
         activeMotorLoop_ = SoundChannel.SoundChannel0;
         wasPushingCrate_ = false;
         // The first visible frame must not interpolate from the abandoned future (at >60 Hz).
@@ -695,7 +696,7 @@ public sealed partial class GalaxyEggbertGame
         else
         {
             // During a demo the game reads the recording; the player is read here only.
-            foreach (var key in Keyboard.GetState().GetPressedKeys()) live.Keys.Add((int)key);
+            foreach (var key in ReadKeyboardState(false, mergeGamepad: false).GetPressedKeys()) live.Keys.Add((int)key);
             live.Keys.Sort();
             var mouse = Mouse.GetState();
             live.MouseX = mouse.X;

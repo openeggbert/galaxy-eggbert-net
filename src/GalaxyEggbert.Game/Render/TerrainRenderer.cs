@@ -590,7 +590,7 @@ public sealed class TerrainRenderer : IDisposable
             foreach (var batch in wanted.Chunk(kLoadThreads))
             {
                 var built = new (MeshData Lit, MeshData Cut)[batch.Length];
-                Parallel.For(0, batch.Length, i => built[i] = BuildReliefMesh(reliefs, atlas, overhangs, m_reliefChunks[batch[i].Index].Cells));
+                Work.Each(batch.Length, i => built[i] = BuildReliefMesh(reliefs, atlas, overhangs, m_reliefChunks[batch[i].Index].Cells));
                 for (int i = 0; i < batch.Length; ++i) m_reliefChunks[batch[i].Index].Relief = UploadRelief(device, built[i]);
             }
             return;
@@ -600,7 +600,7 @@ public sealed class TerrainRenderer : IDisposable
             if (inFlight >= kReliefBuildsInFlight) break;
             var chunk = m_reliefChunks[index];
             var cells = chunk.Cells; // never changed once a chunk has it
-            chunk.Pending = Task.Run(() => BuildReliefMesh(reliefs, atlas, overhangs, cells));
+            chunk.Pending = Work.Start(() => BuildReliefMesh(reliefs, atlas, overhangs, cells));
             ++inFlight;
         }
     }

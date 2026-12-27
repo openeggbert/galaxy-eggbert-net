@@ -566,6 +566,8 @@ public sealed partial class GalaxyEggbertGame
                 var client = Window.ClientBounds;
                 targetW = client.Width;
                 targetH = client.Height;
+                // The reference pictures: the samples do not depend on how many frames the computer has managed to draw.
+                if (goldenCaptureAwaitingDraw_) ultraFinish_.HoldFrame(2 * goldenCaptureNextIndex_ + 2);
                 sceneFrame_.Camera.Projection = ultraFinish_.Jitter(sceneFrame_.Camera.Projection, targetW, targetH);
             }
             var assets = SceneAssets();
@@ -626,7 +628,7 @@ public sealed partial class GalaxyEggbertGame
         {
             return; // the backbuffer cannot be read while the world goes into the effects' target
         }
-        if (terrainPixelPrinted_) return;
+        if (terrainPixelPrinted_ || !goldenCaptureMode_) return;
         terrainPixelPrinted_ = true;
         terrainPixelPrintedFrame_ = drawFrameIndex_;
         var (w, h, pixels) = ReadPicture(device);
@@ -1080,7 +1082,7 @@ public sealed partial class GalaxyEggbertGame
         // rendering on Vulkan (see Draw()'s own opening comment) -- waiting
         // for a later frame guarantees this screenshot captures a frame
         // that never had a mid-draw readback.
-        if (!hudScreenshotWritten_ && drawFrameIndex_ > terrainPixelPrintedFrame_)
+        if (!hudScreenshotWritten_ && goldenCaptureMode_ && drawFrameIndex_ > terrainPixelPrintedFrame_)
         {
             hudScreenshotWritten_ = true;
             var (w, h, pixels) = ReadPicture(device);

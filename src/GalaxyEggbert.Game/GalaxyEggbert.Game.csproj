@@ -1,32 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The game over FNA: the renderer, the HUD, the sound and the host. -->
+  <!-- The game over FNA, the one that is developed and released: the renderer, the HUD, the sound and the host. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>GalaxyEggbert</AssemblyName>
-    <RootNamespace>GalaxyEggbert</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <ServerGarbageCollector>false</ServerGarbageCollector>
-    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
-    <TieredPGO>true</TieredPGO>
+    <DefineConstants>$(DefineConstants);FNA;DESKTOP</DefineConstants>
+    <!-- The native libraries' platform: the one published for, else this computer's. -->
+    <NativePlatform>$(RuntimeIdentifier)</NativePlatform>
+    <NativePlatform Condition="'$(NativePlatform)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</NativePlatform>
+    <NativePlatform Condition="'$(NativePlatform)' == ''">linux-x64</NativePlatform>
   </PropertyGroup>
+  <Import Project="Game.props" />
   <ItemGroup>
-    <ProjectReference Include="../GalaxyEggbert.Core/GalaxyEggbert.Core.csproj" />
     <ProjectReference Include="$(FnaHome)/FNA.Core.csproj" />
-    <Content Include="$(FnaNativeHome)/linux-x64/*.so*" Condition="$([MSBuild]::IsOSPlatform('Linux'))">
-      <Link>%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="$(FnaNativeHome)/win-x64/*.dll" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <Content Include="$(FnaNativeHome)/$(NativePlatform)/*.so*;$(FnaNativeHome)/$(NativePlatform)/*.dll">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <ItemGroup>
-    <!-- The effects' shaders, compiled by tools/shaders/build.sh. -->
-    <EmbeddedResource Include="Shaders/*.fxb" LogicalName="Shaders/%(Filename).fxb" />
-  </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="GalaxyEggbert.Tests" />
-  </ItemGroup>
+  <!-- Without them the program would build and not start. The unit tests do without: -p:CheckNatives=false. -->
+  <Target Name="CheckNativeLibraries" BeforeTargets="PrepareForBuild" Condition="'$(CheckNatives)' != 'false'">
+    <ItemGroup>
+      <NativeLibrary Include="$(FnaNativeHome)/$(NativePlatform)/*.so*;$(FnaNativeHome)/$(NativePlatform)/*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(NativeLibrary->Count())' &lt; 3"
+           Text="No SDL3, FNA3D and FAudio in $(FnaNativeHome)/$(NativePlatform): tools/native/build.sh $(NativePlatform) makes them." />
+  </Target>
 </Project>

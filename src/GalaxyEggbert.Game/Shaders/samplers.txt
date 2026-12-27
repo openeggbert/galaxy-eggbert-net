@@ -1,0 +1,39 @@
+Adapt 0=uTexture 1=uPrevious
+Air 0=uTexture 1=uShadowNear 2=uShadowFar
+BloomBright 0=uTexture 1=uExposure
+BloomDown 0=uTexture
+BloomUp 0=uTexture
+Blur 0=uTexture
+Bright 0=uTexture
+Composite 0=uTexture 1=uBloom
+Cutout 0=uTexture 1=uShadowMap 2=uShadowMapFar
+DepthCutout 0=uTexture
+DepthSkinned
+DepthSolid
+Fxaa 0=uTexture
+GeometryCutout 0=uTexture
+GeometrySkinned
+GeometrySolid
+GeometryTerrain 4=uSurfaceMap
+GeometryWater
+Lava 0=uTexture
+LavaUltra 0=uTexture 3=uEnv
+Lens 0=uTexture 1=uGeometry
+LogLuminance 0=uTexture
+Model 0=uTexture 1=uShadowMap 2=uShadowMapFar
+ModelUltra 0=uTexture 1=uShadowMap 2=uShadowMapFar 3=uEnv 4=uSurfaceMap 5=uNormalMap 6=uScreenOcclusion
+Occlusion 0=uTexture
+OcclusionBlur 0=uTexture 1=uGeometry
+ParticleUltra 0=uTexture 1=uShadowMap 2=uShadowMapFar 3=uEnv 4=uSurfaceMap 5=uNormalMap 6=uScreenOcclusion
+Reduce 0=uTexture
+Reflections 0=uTexture 1=uGeometry
+Sprite 0=uTexture 1=uShadowMap 2=uShadowMapFar
+SpriteUltra 0=uTexture 1=uShadowMap 2=uShadowMapFar 3=uEnv 4=uSurfaceMap 5=uNormalMap 6=uScreenOcclusion
+Temporal 0=uTexture 1=uHistory 2=uGeometry
+TerrainLit 0=uTexture 1=uShadowMap 2=uShadowMapFar
+TerrainOccluded 0=uTexture 1=uShadowMap 2=uShadowMapFar
+TerrainUltraLit 0=uTexture 1=uShadowMap 2=uShadowMapFar 3=uEnv 4=uSurfaceMap 5=uNormalMap 6=uScreenOcclusion 7=uReliefGi
+TerrainUltraOccluded 0=uTexture 1=uShadowMap 2=uShadowMapFar 3=uEnv 4=uSurfaceMap 5=uNormalMap 6=uScreenOcclusion 7=uReliefGi
+Tonemap 0=uTexture 1=uBloom 2=uExposure 3=uGrade 4=uReflection 5=uOcclusion 6=uAir
+Water 0=uTexture
+WaterUltra 0=uTexture 3=uEnv

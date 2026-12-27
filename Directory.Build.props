@@ -9,7 +9,13 @@
     <!-- Debug builds are optimised too: the simulation is compared with its references over long runs. -->
     <Optimize>true</Optimize>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The game's version is in VERSION.txt alone. -->
+    <GameVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION.txt').Trim())</GameVersion>
+    <Version>$(GameVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <MonoGameVersion>3.8.6.1</MonoGameVersion>
+    <KniVersion>4.3.9001</KniVersion>
     <FnaHome Condition="'$(FnaHome)' == ''">$(HOME)/deps/FNA</FnaHome>
-    <FnaNativeHome Condition="'$(FnaNativeHome)' == ''">$(HOME)/deps/fna-native-26.08</FnaNativeHome>
+    <FnaNativeHome Condition="'$(FnaNativeHome)' == ''">$(HOME)/deps/fna-native</FnaNativeHome>
   </PropertyGroup>
 </Project>

@@ -1,3 +1,4 @@
+#if DESKTOP
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,7 +7,7 @@ using GalaxyEggbert.Game;
 
 namespace GalaxyEggbert;
 
-/// <summary>The command line of the original program.</summary>
+/// <summary>The command line of the original program. The telephone and the web page have starts of their own.</summary>
 public static class Program
 {
     /// <summary>The player's files: --user, else GALAXY_USER_DIR, else the user's own data folder. It is not the C++ game's folder, so that
@@ -41,6 +42,14 @@ public static class Program
         catch (Exception error)
         {
             Console.Error.WriteLine($"GalaxyEggbertCNA: fatal exception: {error.Message}");
+            // Windows shows a program with a window nothing of what it prints.
+            try
+            {
+                File.WriteAllText(Path.Combine(UserFolder.Folder, "crash.txt"), $"Galaxy Eggbert {GameVersion.VersionString()}\n{error}\n");
+            }
+            catch (Exception other) when (other is IOException or UnauthorizedAccessException)
+            {
+            }
             throw;
         }
     }
@@ -102,3 +111,4 @@ public static class Program
         return game.AutoplayExitCode();
     }
 }
+#endif

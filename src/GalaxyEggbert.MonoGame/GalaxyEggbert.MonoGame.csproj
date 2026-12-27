@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same game over MonoGame (OpenGL, SDL2): GalaxyEggbert.Game's sources. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);MONOGAME;DESKTOP</DefineConstants>
+    <!-- XNA 4.0's DrawIndexedPrimitives, the only one that FNA has. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <Import Project="../GalaxyEggbert.Game/Game.props" />
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="$(MonoGameVersion)" />
+  </ItemGroup>
+</Project>

@@ -13,7 +13,7 @@ printf 'sleep 6\nfocus\nkeydown Up\nsleep 2\nkeyup Up\nsleep 1\nshot v\n' > "$ou
 cd "$repo"
 for f in worlds3d/world[0-9]*.vwr; do
     n=$(basename "$f" .vwr); n=${n#world}
-    if QA_LIVE_RUN="$out/run" timeout 120 tools/qa_live.sh "$out/w$n" "$out/steps.txt" --mission $((10#$n)) \
+    if QA_LIVE_RUN="$out/run" timeout -k 5 120 tools/qa_live.sh "$out/w$n" "$out/steps.txt" --mission $((10#$n)) \
         > "$out/w$n.out" 2>&1; then
         echo "$n ok $([[ -f "$out/w$n/v.png" ]] && echo shot || echo noshot)" >> "$out/result.txt"
     else

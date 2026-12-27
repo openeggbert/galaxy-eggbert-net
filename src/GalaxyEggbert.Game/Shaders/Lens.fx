@@ -40,6 +40,10 @@ void PixelMain()
     {
         float4 world = mul(float4(ViewAt(uv, depth), 1.0), uInvView);
         float4 previous = mul(float4(world.xyz, 1.0), uPrevViewProj);
+#ifdef MGFX
+        // MonoGame's compiler misplaces what follows a register that is not read (tools/shaders/check_mgfx.py): read them all.
+        previous.w += previous.z * 1e-20;
+#endif
         float2 back = previous.xy / previous.w * 0.5 + 0.5;
         float2 velocity = (uv - back) * uMotion.x;
         float pixels = length(velocity * uSize);

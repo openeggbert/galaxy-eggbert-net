@@ -69,8 +69,8 @@ run() { # <name> <mode> <script> [log name]
             ${NET_LIVES:+GALAXY_NET_LIVES=$NET_LIVES} ${NET_WORLD:+GALAXY_NET_WORLD=$NET_WORLD} \
             ${NET_LOSS:+GALAXY_NET_LOSS=$NET_LOSS} ${NET_LATENCY:+GALAXY_NET_LATENCY=$NET_LATENCY} \
             ${NET_SECONDS:+GALAXY_NET_SECONDS=$NET_SECONDS} ${NET_CUSTOM:+GALAXY_NET_CUSTOM=$NET_CUSTOM} \
-            AUTOPLAY_REALTIME=1 SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 FNA3D_FORCE_DRIVER=OpenGL LP_NUM_THREADS=2 \
-            timeout "${NET_TIMEOUT:-240}" xvfb-run -a -s "-screen 0 800x600x24" dotnet "$game" --autoplay "$3" \
+            AUTOPLAY_REALTIME=1 SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null,pulse SDL_VIDEODRIVER=x11 FNA3D_FORCE_DRIVER=OpenGL LP_NUM_THREADS=2 \
+            timeout -k 5 "${NET_TIMEOUT:-240}" xvfb-run -a -s "-screen 0 800x600x24" setpriv --pdeathsig KILL dotnet "$game" --autoplay "$3" \
             > "$out/$log.log" 2>&1
         echo $? > "$out/$log.rc"
         cp -f autoplay_trace.txt "$out/$log.trace" 2>/dev/null

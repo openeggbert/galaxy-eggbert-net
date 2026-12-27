@@ -25,6 +25,9 @@ public sealed partial class GalaxyEggbertGame
         double start = Clock.Now;
         try
         {
+            PlatformWindow.BeginTick();
+            keyWatcher_.Poll();
+            if (phase_ is GamePhase.MainSetup or GamePhase.PlaySetup) AskForTiltSensor();
             UpdateStep(gameTime);
         }
         finally
@@ -3565,7 +3568,7 @@ public sealed partial class GalaxyEggbertGame
 
         // The accelerometer steering him (its readings arriving): Forward and Back for the stick.
         // GALAXY_ACCEL_PAD=1 shows them without a sensor (a desktop's look at them).
-        inputPad_.SetAccelerometerMode(Env("GALAXY_ACCEL_PAD") is ['1', ..]); // no accelerometer on a computer
+        inputPad_.SetAccelerometerMode(Env("GALAXY_ACCEL_PAD") is ['1', ..] || tiltReading_ && !demoActive_ && !ReplayRunning());
         inputPad_.SetVehicleFireEnabled(blupi_.GetVehicleMode()==BlupiController.VehicleMode.Tank ||
             blupi_.GetVehicleMode()==BlupiController.VehicleMode.Helicopter);
         // Several fingers at once (owner 2026-11-02: touch devices). While fingers are on

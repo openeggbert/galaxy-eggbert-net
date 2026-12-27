@@ -526,12 +526,3 @@ public static class CustomWorldStorage
         return written;
     }
 }
-
-/// <summary>Handing files over in a browser: only the web version has it, on a computer the files are in a folder.</summary>
-public static class PlatformFiles
-{
-    public static bool FileUploadAvailable() => false;
-    public static bool OfferDownload(string file, string name) => false;
-    public static bool RequestUpload(string directory, string extension = ".vwr") => false;
-    public static bool ConsumeUploadDone() => false;
-}

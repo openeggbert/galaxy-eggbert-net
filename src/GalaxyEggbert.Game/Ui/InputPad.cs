@@ -550,6 +550,9 @@ public sealed class InputPad
     // The menu's Multiplayer button (the network game, not on the web): shown when set.
     public void SetMultiplayerShown(bool shown) { multiplayerShown_ = shown; }
 
+    /// <summary>The menu's Fullscreen / Window; a telephone's game always has the whole screen.</summary>
+    public void SetFullscreenShown(bool shown) { fullscreenShown_ = shown; }
+
     // Init phase / gamer-select menu (plan.md MENU-006..020),
     // verified directly against `Game1.cpp`'s real Init rendering/
     // input dispatch (a dedicated research pass). Real init.png
@@ -765,7 +768,7 @@ public sealed class InputPad
     private int activeControl_ = -1;
     private int demoSlotsControl_ = -1; // the demo positions' control held down (UpdateDemoSlots)
     private int panelControl_ = -1;     // the network screens' button (or 100 + key) held down
-    private bool multiplayerShown_ = false;
+    private bool multiplayerShown_ = false, fullscreenShown_ = true;
     // The flags of the languages (Content/icons/flags.png, tools/make_flags.py), for the menu's
     // language button; without the file the button shows the language's code.
     // The language picker's press in progress (a flag's index, kPickerBack, kPickerOutside; -1 none).
@@ -4496,7 +4499,7 @@ public sealed class InputPad
         bool overPlay = InRect(mouseX, mouseY, layout.Play);
         bool overEditor = InRect(mouseX, mouseY, layout.Editor);
         bool overExit = InRect(mouseX, mouseY, layout.Exit);
-        bool overFullscreen = InRect(mouseX, mouseY, layout.Fullscreen);
+        bool overFullscreen = fullscreenShown_ && InRect(mouseX, mouseY, layout.Fullscreen);
         bool overHelp = InRect(mouseX, mouseY, layout.Help);
         bool overDemo = InRect(mouseX, mouseY, layout.Demo);
         bool overGalaxy = InRect(mouseX, mouseY, layout.Galaxy);
@@ -4740,8 +4743,11 @@ public sealed class InputPad
             };
             appendIconQuad(activeControl_ == kInitControlHelp ? pressedQuads : normalQuads,layout.Help,21);
             faceLabel(layout.Help, Tr("Help"), s, 12.0f);
-            appendIconQuad(activeControl_ == kInitControlFullscreen ? pressedQuads : normalQuads, layout.Fullscreen, 21);
-            faceLabel(layout.Fullscreen, fullscreen ? Tr("Window") : Tr("Fullscreen"), s, 12.0f);
+            if (fullscreenShown_)
+            {
+                appendIconQuad(activeControl_ == kInitControlFullscreen ? pressedQuads : normalQuads, layout.Fullscreen, 21);
+                faceLabel(layout.Fullscreen, fullscreen ? Tr("Window") : Tr("Fullscreen"), s, 12.0f);
+            }
             // The language's flag on the blank face (its code when the flags are missing).
             appendIconQuad(activeControl_ == kInitControlLanguage ? pressedQuads : normalQuads, layout.Language, 21);
             if (flags_ != null)

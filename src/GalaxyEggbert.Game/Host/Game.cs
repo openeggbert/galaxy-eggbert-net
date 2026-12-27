@@ -27,6 +27,7 @@ public sealed partial class GalaxyEggbertGame
     {
         width = device.PresentationParameters.BackBufferWidth;
         height = device.PresentationParameters.BackBufferHeight;
+        if (PlatformWindow.ReadPicture is { } read) return read(width, height);
         var picture = new Color[width * height];
         device.GetBackBufferData(picture);
         return picture;
@@ -67,6 +68,12 @@ public sealed partial class GalaxyEggbertGame
         SavePng(device, small, kSize, kSize, path);
     }
 
+    private new void Exit()
+    {
+        if (PlatformWindow.Leave is { } leave) leave();
+        else base.Exit();
+    }
+
     public GalaxyEggbertGame()
     {
         Window.Title = "Galaxy Eggbert";
@@ -79,12 +86,14 @@ public sealed partial class GalaxyEggbertGame
         graphics_ = new GraphicsDeviceManager(this) { GraphicsProfile = GraphicsProfile.HiDef };
         saveData_.Load();
         ApplyLanguage();
-        graphics_.IsFullScreen = saveData_.Fullscreen;
+        graphics_.IsFullScreen = saveData_.Fullscreen || OperatingSystem.IsAndroid();
         camera_.SetLookAt(new Vector3(0.0f, 2.0f, 5.0f), cameraTarget_);
         inputPad_.SetMultiplayerShown(NetAvailable());
-        // FNA has no Microsoft.Devices.Sensors: turning by tilting the device plays only from a recording.
-        inputPad_.SetAccelerometerSupported(false);
-        keyWatcher_ = new KeyWatcher(KeyPressed);
+        inputPad_.SetFullscreenShown(!OperatingSystem.IsAndroid());
+        tilt_ = ScriptedTiltSensor.FromEnvironment() ?? TiltSensors.Default();
+        AskForTiltSensor();
+        Log($"accelerometer {(tiltSupported_ ? "present" : "not present")}.");
+        keyWatcher_ = new KeyWatcher(Window, KeyPressed);
     }
 
     /// <summary>GALAXY_SOUND_LOG=1: a line per sound asked for and one per sound started, to see a sound fired again and again
@@ -486,6 +495,9 @@ public sealed partial class GalaxyEggbertGame
             foreach (var touch in TouchPanel.GetState())
                 tickInput_.Touches.Add(new(touch.Id, touch.Position.X,
                 touch.Position.Y, (int)touch.State));
+#if !FNA && !DESKTOP
+            touchMouse_.Apply(tickInput_);
+#endif
         }
         // QA: GALAXY_TOUCH_CONTROLS=1 plays as on a touch screen (its controls, the cheats' help in large
         // text on more pages), autoplay too; recorded as the real capability would be.
@@ -514,7 +526,11 @@ public sealed partial class GalaxyEggbertGame
         ByteText.Remove(ResumeLog.FilePath());
     }
 
+#if KNI
+    protected override void OnDeactivated(EventArgs args)
+#else
     protected override void OnDeactivated(object sender, EventArgs args)
+#endif
     {
         pendingCheatLetters_.Clear();
         editorCommandKeys_.Reset();
@@ -522,7 +538,11 @@ public sealed partial class GalaxyEggbertGame
         {
             // A demo is not the player's game: nothing is written or deleted, and the menu returns.
             demoStopRequested_ = true;
+#if KNI
+            base.OnDeactivated(args);
+#else
             base.OnDeactivated(sender, args);
+#endif
             return;
         }
         // The save panel open (replays 3/3): kept at once under the name typed so far, in case the
@@ -557,10 +577,20 @@ public sealed partial class GalaxyEggbertGame
         {
             DeleteResumeFile();
         }
+#if KNI
+        base.OnDeactivated(args);
+#else
         base.OnDeactivated(sender, args);
+#endif
     }
 
+#if KNI
+    protected override void OnExiting(EventArgs args)
+#elif MONOGAME
+    protected override void OnExiting(object sender, ExitingEventArgs args)
+#else
     protected override void OnExiting(object sender, EventArgs args)
+#endif
     {
         // A recording being made is written when the window closes (--record-demo); the player's
         // (Pause > Record) is kept in My recordings under its name so far, no panel being possible.
@@ -573,9 +603,14 @@ public sealed partial class GalaxyEggbertGame
         }
         // Game1.cpp:205-208: a clean exit deletes CurrentWrite (not during a demo: DeleteResumeFile()).
         DeleteResumeFile();
+        tilt_.Dispose();
         CheckWarpSave("at exit");
         net_?.Session.Dispose(); // the others are told, what was sent last arrives
+#if KNI
+        base.OnExiting(args);
+#else
         base.OnExiting(sender, args);
+#endif
     }
 
     // Voyage (plan.md `158`) -- a no-op unless
@@ -681,9 +716,61 @@ public sealed partial class GalaxyEggbertGame
         PlaceMobileObject(worldRuntime_, deposited);
     }
 
+    /// <summary>Whether there is a sensor to tilt, for the Setup's switch.</summary>
+    private void AskForTiltSensor()
+    {
+        double now = Clock.Now;
+        if (now - tiltAskedAt_ < 1.0) return;
+        tiltAskedAt_ = now;
+        tiltSupported_ = !tiltFailed_ && tilt_.Supported;
+        inputPad_.SetAccelerometerSupported(tiltSupported_);
+    }
+
+    /// <summary>The live sensor's reading into this tick's input.</summary>
+    private void ReadTilt()
+    {
+        AskForTiltSensor();
+        bool wanted = saveData_.AccelActive && autoplay_ == null && tiltSupported_;
+        if (wanted && !tiltRunning_)
+        {
+            if (!tilt_.Start())
+            {
+                Log("accelerometer did not start.");
+                tiltFailed_ = true;
+                tiltAskedAt_ = double.NegativeInfinity;
+                return;
+            }
+            Log("accelerometer started.");
+            tiltRunning_ = true;
+            tiltReported_ = false;
+            tiltTicksWithoutData_ = 0;
+            tickInput_.AccelReset = !resumeAccelWarmStart_;
+            resumeAccelWarmStart_ = false;
+        }
+        else if (!wanted && tiltRunning_)
+        {
+            tilt_.Stop();
+            tiltRunning_ = tiltReading_ = false;
+            resumeAccelWarmStart_ = false;
+        }
+        if (!tiltRunning_) return;
+        tiltReading_ = tilt_.TryRead(out var acceleration);
+        if (tiltReading_)
+        {
+            // In the screen's frame: the right side lowered reads x < 0, a turn right.
+            tickInput_.AccelValid = true;
+            tickInput_.AccelY = acceleration.X;
+            if (tiltReported_) return;
+            tiltReported_ = true;
+            Log($"accelerometer reading ({acceleration.X}, {acceleration.Y}, {acceleration.Z}) g.");
+        }
+        else if (++tiltTicksWithoutData_ == 180) Log("accelerometer started but no reading in 3 s.");
+    }
+
     private float AccelTurnInput()
     {
         // A replay (resume, replay or demo) reads the recorded accelerometer, never the device.
+        if (!ReplayRunning() && !demoActive_) ReadTilt();
         if (tickInput_.AccelReset)
         {
             accelLastState_ = false;
@@ -853,12 +940,12 @@ public sealed partial class GalaxyEggbertGame
             music_.Dispose();
             music_ = null;
         }
-        musicPlaying_ = wanted;
-        if (wanted == 0) return;
         string path = $"Content/music/music{wanted - 1:000}.ogg";
+        musicPlaying_ = wanted == 0 || PlatformFiles.IsHere(path) ? wanted : 0u; // still on its way: asked again in the next tick
+        if (musicPlaying_ == 0) return;
         try
         {
-            music_ = Song.FromUri("music", new Uri(Path.GetFullPath(path)));
+            music_ = Song.FromUri("music", MusicPlace(path));
             MediaPlayer.IsRepeating = true;
             ApplyMusicVolume();
             MediaPlayer.Play(music_);
@@ -870,6 +957,10 @@ public sealed partial class GalaxyEggbertGame
             music_ = null;
         }
     }
+
+    /// <summary>Where the engine takes a piece of music from: a file, on Android with file:// before it; KNI's page has it from its server.</summary>
+    private static Uri MusicPlace(string path) => OperatingSystem.IsBrowser() && PlatformFiles.Fetched == null ? new Uri(path, UriKind.Relative)
+        : OperatingSystem.IsAndroid() ? new Uri("file://" + Path.GetFullPath(path)) : new Uri(Path.GetFullPath(path));
 
     // MediaPlayer's volume from the Setup's music slider (0.5 at 100, OR-0014's mix).
     private void ApplyMusicVolume()
@@ -1229,7 +1320,7 @@ public sealed partial class GalaxyEggbertGame
     // without that icon field, so that half is not reproduced.
     private void ToggleFullscreen()
     {
-        if (graphics_ == null || ReplayRunning() || demoActive_) return;
+        if (graphics_ == null || ReplayRunning() || demoActive_ || OperatingSystem.IsAndroid()) return;
         graphics_.ToggleFullScreen();
         saveData_.Fullscreen = graphics_.IsFullScreen;
         SavePlayerData();

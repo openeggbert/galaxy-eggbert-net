@@ -1,0 +1,44 @@
+<Project>
+  <!-- What every program made of the game's sources has in common: this project's (FNA) and those of the other engines, which compile the same
+       files. Each defines its engine (FNA, MONOGAME, KNI) and DESKTOP where there is a window, a keyboard and a mouse. -->
+  <PropertyGroup>
+    <GameSources>$(MSBuildThisFileDirectory)</GameSources>
+    <AssemblyName>GalaxyEggbert</AssemblyName>
+    <RootNamespace>GalaxyEggbert</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(DefineConstants.Contains('DESKTOP'))">
+    <ApplicationIcon>$(GameSources)../../packaging/icon.ico</ApplicationIcon>
+    <!-- On Windows without the black window of a console program. -->
+    <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
+  </PropertyGroup>
+  <!-- .NET's program for memory dumps is of no use to a player. -->
+  <Target Name="LeaveCreatedumpOut" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)' == 'createdump'" />
+    </ItemGroup>
+  </Target>
+  <!-- GameVersion.cs reads these. A release gives the time of its commit, so that every package shows the same. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="GameVersion" Value="$(GameVersion)" />
+    <AssemblyMetadata Include="BuildTime" Value="$(BuildTime)" Condition="'$(BuildTime)' != ''" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'GalaxyEggbert.Game'">
+    <Compile Include="$(GameSources)**/*.cs" Exclude="$(GameSources)bin/**;$(GameSources)obj/**" LinkBase="Game" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One library for all platforms: what a program is published for does not go down to it. -->
+    <ProjectReference Include="$(GameSources)../GalaxyEggbert.Core/GalaxyEggbert.Core.csproj" GlobalPropertiesToRemove="RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishTrimmed" />
+    <InternalsVisibleTo Include="GalaxyEggbert.Tests" />
+  </ItemGroup>
+  <!-- The effects, compiled by tools/shaders/build.sh: .fxb for FNA, .mgfx for MonoGame and KNI. -->
+  <ItemGroup Condition="$(DefineConstants.Contains('FNA'))">
+    <EmbeddedResource Include="$(GameSources)Shaders/*.fxb" LogicalName="Shaders/%(Filename)" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(DefineConstants.Contains('FNA'))">
+    <EmbeddedResource Include="$(GameSources)Shaders/*.mgfx;$(GameSources)Shaders/samplers.txt" LogicalName="Shaders/%(Filename)" />
+  </ItemGroup>
+</Project>

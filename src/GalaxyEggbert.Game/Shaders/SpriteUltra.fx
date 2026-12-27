@@ -175,6 +175,10 @@ float3 Irradiance(float3 n)
     e += uSh[1] * (0.488603 * n.y) + uSh[2] * (0.488603 * n.z) + uSh[3] * (0.488603 * n.x);
     e += uSh[4] * (1.092548 * n.x * n.y) + uSh[5] * (1.092548 * n.y * n.z) + uSh[6] * (0.315392 * (3.0 * n.z * n.z - 1.0));
     e += uSh[7] * (1.092548 * n.x * n.z) + uSh[8] * (0.546274 * (n.x * n.x - n.y * n.y));
+#ifdef MGFX
+    // MonoGame's compiler misplaces what follows a register that is not read (tools/shaders/check_mgfx.py): read them all.
+    e += (uSh[2] + uSh[3] + uSh[4] + uSh[5] + uSh[7]) * 1e-20;
+#endif
     return max(e, ((float3)(0.0))) * uSunLight.y;
 }
 float3 Environment(float3 d, float roughness)

@@ -38,11 +38,8 @@ public static class HostHelpers
     /// <summary>Which build of the game wrote a resume file: one of another build is not replayed.</summary>
     public static string ResumeBuild()
     {
-        if (build_ != null) return build_;
-        string assembly = typeof(HostHelpers).Assembly.Location;
-        ulong? hash = assembly.Length != 0 ? ResumeLog.HashFile(assembly) : null;
-        ulong? core = typeof(BlupiController).Assembly.Location is { Length: > 0 } path ? ResumeLog.HashFile(path) : null;
-        return build_ = $"net fnv1a64={hash ?? 0} {core ?? 0}";
+        // The compiler gives a program's module an id made of all that is in it.
+        return build_ ??= $"net {typeof(HostHelpers).Module.ModuleVersionId:N} {typeof(BlupiController).Module.ModuleVersionId:N}";
     }
 
     public static string MissionWorldPath(int mission) => $"worlds3d/world{mission:000}.vwr";
@@ -95,6 +92,7 @@ public static class HostHelpers
     {
         if (suppressLiveInput) return default;
         var keyboard = PlayDirections.VehicleFireKeyboard(Keyboard.GetState(), ctrlFires);
+        if (PlatformWindow.BackHeld) keyboard = new KeyboardState([.. keyboard.GetPressedKeys(), Keys.Escape]);
         if (!mergeGamepad) return keyboard;
         var pad = GamepadInput.Keys(ReadGamepadFrame());
         if (pad == GamepadKey.None) return keyboard;

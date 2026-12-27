@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 
 namespace GalaxyEggbert.Game;
 
@@ -19,7 +18,7 @@ public static class TerrainMaps
             return;
         }
         int band = (rows + threads - 1) / threads;
-        Parallel.For(0, threads, i =>
+        Work.Each(threads, i =>
         {
             if (i * band < rows) f(i * band, Std.Min(rows, (i + 1) * band));
         });

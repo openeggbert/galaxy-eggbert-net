@@ -24,6 +24,10 @@ void PixelMain()
     float2 uv = (at + 0.5) / uSize;
     float4 world = mul(float4(ViewAt(uv, depth), 1.0), uInvView);
     float4 previous = mul(float4(world.xyz, 1.0), uPrevViewProj);
+#ifdef MGFX
+    // MonoGame's compiler misplaces what follows a register that is not read (tools/shaders/check_mgfx.py): read them all.
+    previous.w += previous.z * 1e-20;
+#endif
     float2 back = previous.xy / previous.w * 0.5 + 0.5;
     float valid = uHistoryValid * (back.x > 0.0 && back.y > 0.0 && back.x < 1.0 && back.y < 1.0 ? 1.0 : 0.0);
     float3 history = clamp(tex2Dlod(uHistory, Place(back)).rgb, low, high);
