@@ -4,6 +4,7 @@
 //   --seconds 60        how long it may take until the first frame
 //   --play 5            how long to watch it then; the frames in a second are counted
 //   --keys ArrowRight,Space   keys held down one after the other, a second each, while it is watched
+//   --tap 60,600;60,600 touches there with a finger after that time, one after the other, two seconds between them
 //   --resize 900x700    makes the window another size before the picture; the game's picture must become as large
 //   --picture out.png   a picture of the page at the end
 //   --twice             loads the page once more at the end and lists the player's files that the browser has kept
@@ -84,6 +85,7 @@ const sleep = seconds => new Promise(done => setTimeout(done, seconds * 1000));
 // The frames are counted by what the page asks the browser for.
 await send('Page.enable');
 await send('Runtime.enable');
+if (option('--tap')) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await send('Page.addScriptToEvaluateOnNewDocument', {
     source: 'window.framesDrawn = 0; const ask = requestAnimationFrame; window.requestAnimationFrame = f => ask(t => { f(t); if (window.theInstance) ++window.framesDrawn; });'
 });
@@ -103,6 +105,13 @@ if (first > 2) {
         await send('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
     }
     await sleep(Math.max(0, Number(option('--play', 5)) - keys.length));
+    for (const place of option('--tap', '').split(';').filter(Boolean)) {
+        const [x, y] = place.split(',').map(Number);
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await sleep(0.2);
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await sleep(2);
+    }
     const drawn = await evaluate('window.framesDrawn') - first;
     console.log(`${(drawn / ((Date.now() - watch) / 1000)).toFixed(1)} frames a second`);
     if (drawn <= 0) failed = true;
