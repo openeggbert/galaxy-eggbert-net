@@ -25,8 +25,8 @@ Each is silent and draws on a display of its own (`xvfb-run`). The scripts start
 | `tools/verify_demos.sh` | the main menu's demos end as recorded | 40 s |
 | `tools/verify_death_sounds.sh` | a death sounds once | 15 s |
 | `tools/verify_lava_depth.py` | a ghost Blupi before and behind lava | 15 s |
-| `tools/autoplay_all.sh [worldNNN ...]` | every mission can be played to its end by its script | an hour or more |
-| `tools/net_players.sh all [name ...]` | network games of two to four players | 1-4 min each |
+| `tools/autoplay_all.sh [worldNNN ...]` | every mission can be played to its end by its script | 20 min (`AUTOPLAY_JOBS=N` at once, 3 by default) |
+| `tools/net_players.sh all [name ...]` | network games of two to four players | 15 min for all |
 | `tools/qa_live.sh <out> <steps>` | screenshots of a scripted visit (`tools/qa_steps/`) | |
 
 `tools/campaigncheck.py`, `levelcheck.py`, `flightcheck.py` and `watercheck.py` check worlds without the game. Many
