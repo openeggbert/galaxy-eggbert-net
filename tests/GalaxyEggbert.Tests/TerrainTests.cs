@@ -16,7 +16,7 @@ using static GalaxyEggbert.Tests.Reference;
 
 namespace GalaxyEggbert.Tests;
 
-/// <summary>The terrain's meshes, chunk by chunk, against tools/reference/terrain.cpp.</summary>
+/// <summary>The terrain's meshes, chunk by chunk, against tests/reference/terrain.txt.</summary>
 public class TerrainTests
 {
     private static void AddMesh(ref Fnv h, MeshData m)
@@ -39,7 +39,7 @@ public class TerrainTests
     {
         var o = new StringBuilder();
         var reliefs = new TerrainReliefTable();
-        o.Append($"reliefs {reliefs.Load(Path.Combine(Home, "avatars3d/terrain"))}\n");
+        o.Append($"reliefs {reliefs.Load(Path.Combine(Repository, "avatars3d/terrain"))}\n");
         var mixed = Enumerable.Range(0, 450)
             .Select(i => i % 11 == 5 ? TileCoverage.Translucent : i % 7 == 3 ? TileCoverage.Cutout : TileCoverage.Opaque).ToList();
         var opaque = Enumerable.Repeat(TileCoverage.Opaque, 450).ToList();
@@ -50,7 +50,7 @@ public class TerrainTests
             SunDirection = new Vector3(0.264f, -0.88f, -0.396f),
         };
         TileAtlas sheet = new(), padded = new(TileAtlas.Layout.Padded, 2);
-        string[] files = Directory.GetFiles(Path.Combine(Home, "worlds3d"), "*.vwr").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+        string[] files = Directory.GetFiles(Path.Combine(Repository, "worlds3d"), "*.vwr").OrderBy(f => f, StringComparer.Ordinal).ToArray();
         var parts = new string[files.Length];
         Parallel.For(0, files.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 },
             number => parts[number] = World(files[number], number, reliefs, sheet, padded, mixed, opaque, models, gi));

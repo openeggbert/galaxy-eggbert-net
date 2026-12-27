@@ -14,8 +14,8 @@ using Voyage = GalaxyEggbert.Game.InteractionSystem.VoyageKind;
 namespace GalaxyEggbert.Tests;
 
 /// <summary>
-/// The simulation run without the game: tools/reference/simulation.Cpp's host, over the port. It plays the same
-/// pseudo-random keys and hashes the same state, so the two must agree tick by tick.
+/// The simulation run without the game. It plays always the same
+/// pseudo-random keys and hashes the state tick by tick.
 /// </summary>
 internal sealed class SimulationHost
 {

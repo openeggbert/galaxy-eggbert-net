@@ -19,7 +19,7 @@ using static GalaxyEggbert.Tests.Reference;
 
 namespace GalaxyEggbert.Tests;
 
-/// <summary>The icon, model and shape tables against tools/reference/tables.cpp.</summary>
+/// <summary>The icon, model and shape tables against tests/reference/tables.txt.</summary>
 public class TableTests
 {
     private static string Bits(params bool[] flags) => string.Concat(flags.Select(f => f ? '1' : '0'));
@@ -114,7 +114,7 @@ public class TableTests
                         arrows.Add(a.Turn * 256 + a.Height);
                     }
         o.Append($"arrows {arrows}\n");
-        var world = World.LoadFromFile(Path.Combine(Home, "worlds3d/world021.vwr"));
+        var world = World.LoadFromFile(Path.Combine(Repository, "worlds3d/world021.vwr"));
         Fnv shots = new();
         for (int x = 1; x < 99; x += 7)
             for (int y = 0; y < 14; ++y)

@@ -10,16 +10,36 @@ namespace GalaxyEggbert.Tests;
 
 public class DataTests
 {
-    /// <summary>The block definitions and every world of the original, bit for bit, re-saved bytes too.</summary>
+    /// <summary>The block definitions and every shipped world, bit for bit, re-saved bytes too.</summary>
     [Fact]
-    public void DefinitionsAndWorldsMatchTheOriginal()
+    public void DefinitionsAndWorldsMatchTheReference()
     {
         var o = new StringBuilder();
         Definitions(o);
-        foreach (string path in Directory.EnumerateFiles(Path.Combine(Home, "worlds3d"), "*.vwr", SearchOption.AllDirectories)
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(Repository, "worlds3d"), "*.vwr", SearchOption.AllDirectories)
                      .OrderBy(p => p, StringComparer.Ordinal))
             OneWorld(o, path);
         Compare("data.txt", o);
+    }
+
+    /// <summary>tools/data/blocks.csv, what the Python world tools know of the blocks, is the registry's.</summary>
+    [Fact]
+    public void TheToolsKnowTheBlocks()
+    {
+        static int N(bool b) => b ? 1 : 0;
+        var o = new StringBuilder("icon,render,collision_mask,solid,water,teleporter,fan,spring,bridge,door_key,hazard," +
+                                  "world_select,hub_door,animated\n");
+        for (int icon = 0; icon <= BlockDefinitionRegistry.MaxObjectMIcon; ++icon)
+        {
+            var d = BlockDefinitionRegistry.GetBlockDefinition(icon);
+            bool teleporter = BlockTypes.IsTeleporter(icon), fan = BlockTypes.IsFan(icon);
+            // What one can stand on, without the parts of a cell.
+            bool solid = icon != 0 && !teleporter && !fan && !BlockTypes.IsWater(icon) && !d.Decor;
+            int hubDoor = icon == BlockTypes.HubDoor ? 1 : icon == BlockTypes.GoldDoor ? 2 : 0;
+            o.Append($"{icon},{(int)d.RenderMode},{d.CollisionMask},{N(solid)},{N(d.Water)},{N(teleporter)},{N(fan)},{N(d.Spring)}," +
+                     $"{N(d.Bridge)},{d.DoorKeyType},{(int)d.Hazard},{d.WorldSelectIndex},{hubDoor},{N(d.Animation.IsAnimated)}\n");
+        }
+        CompareFile("tools/data/blocks.csv", o);
     }
 
     private static void Definitions(StringBuilder o)

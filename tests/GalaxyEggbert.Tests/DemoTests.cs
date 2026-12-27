@@ -32,7 +32,7 @@ public class DemoTests
     [Fact]
     public void DemosAreWrittenAsTheOriginalWroteThem()
     {
-        string[] files = Directory.GetFiles(Path.Combine(Reference.Home, "Content", "demos"), "*.gdemo");
+        string[] files = Directory.GetFiles(Path.Combine(Reference.Repository, "Content", "demos"), "*.gdemo");
         Assert.NotEmpty(files);
         foreach (string file in files)
         {

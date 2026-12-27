@@ -6,17 +6,16 @@
 # every script passes, each saw every other, each line of the NET_EXPECT file is found, and the world
 # hashes, when the scripts write them, are the same.
 #
-#   tools/net_players.sh <host-script> <join-script>...     one game (scripts: the original's tools/autoplay/net/)
-#   tools/net_players.sh all [name...]                      the original's scenarios, or those named
+#   tools/net_players.sh <host-script> <join-script>...     one game (scripts: tools/autoplay/net/)
+#   tools/net_players.sh all [name...]                      the scenarios of tools/autoplay/net/, or those named
 #
 # NET_OUT=<dir> the logs and traces (run/net by default); NET_EXPECT=<file> lines "Name: extended regex".
 # NET_LIVES, NET_WORLD, NET_SECONDS (a time limit), NET_CUSTOM=<file.vwr> (a world of the host's editor),
 # NET_LOSS=<0-1> and NET_LATENCY=<ms> (a bad network), NET_TIMEOUT=<s> (240), NET_REJOIN="<seconds> <script>"
-# (the last player starts again that long after): as the original's tools/net_players.sh.
+# (the last player starts again that long after).
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-assets="$(cd "${GALAXY_ASSETS:-$root/../galaxy-eggbert}" && pwd)"
-scripts_dir="$assets/tools/autoplay/net"
+scripts_dir="$root/tools/autoplay/net"
 game="$root/src/GalaxyEggbert.Game/bin/Release/net8.0/GalaxyEggbert.dll"
 
 if [[ "${1:-}" == all ]]; then
@@ -36,7 +35,7 @@ if [[ "${1:-}" == all ]]; then
                 three | watch) export NET_LIVES=0; players=(ann ben cid) ;;
                 four) export NET_LIVES=0; players=(ann ben cid dan) ;;
                 time) export NET_SECONDS=40; players=(ann ben cid) ;;
-                custom) export NET_CUSTOM="$assets/worlds3d/world011.vwr" ;;
+                custom) export NET_CUSTOM="$root/worlds3d/world011.vwr" ;;
                 rejoin) export NET_TIMEOUT=360 NET_REJOIN="70 $scripts_dir/rejoin_cid2.txt"; players=(ann ben cid) ;;
                 soak) export NET_TIMEOUT=780; players=(ann ben cid dan) ;;
             esac
@@ -63,7 +62,7 @@ rm -f "$out"/*.rc "$out"/*.log "$out"/*.trace
 run() { # <name> <mode> <script> [log name]
     local dir="$root/run/net/player-$1" log="${4:-$1}"
     mkdir -p "$dir"
-    for d in Content avatars3d textures3d worlds3d; do ln -sfn "$assets/$d" "$dir/$d"; done
+    for d in Content avatars3d textures3d worlds3d; do ln -sfn "$root/$d" "$dir/$d"; done
     (
         cd "$dir"
         env GALAXY_USER_DIR="$dir" GALAXY_NET_TEST="$2" GALAXY_NET_NAME="$1" GALAXY_NET_PLAYERS="$count" \

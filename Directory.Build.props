@@ -6,10 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Debug builds are optimised too: the simulation is compared with the original over long runs. -->
+    <!-- Debug builds are optimised too: the simulation is compared with its references over long runs. -->
     <Optimize>true</Optimize>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <GalaxyEggbertHome Condition="'$(GalaxyEggbertHome)' == ''">$(MSBuildThisFileDirectory)../galaxy-eggbert</GalaxyEggbertHome>
     <FnaHome Condition="'$(FnaHome)' == ''">$(HOME)/deps/FNA</FnaHome>
     <FnaNativeHome Condition="'$(FnaNativeHome)' == ''">$(HOME)/deps/fna-native-26.08</FnaNativeHome>
   </PropertyGroup>

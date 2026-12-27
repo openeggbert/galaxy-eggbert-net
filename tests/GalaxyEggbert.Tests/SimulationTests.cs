@@ -9,9 +9,9 @@ using Xunit;
 namespace GalaxyEggbert.Tests;
 
 /// <summary>
-/// The port's simulation against the original's, in every shipped world: tests/reference/simulation.txt is what
-/// tools/reference/simulation.cpp printed. To find a difference, run both with the world and the ticks:
-/// reference-simulation ../galaxy-eggbert/worlds3d WORLD FROM TO, and SIMULATION_DUMP="WORLD FROM TO" dotnet test.
+/// The simulation of every shipped world for a minute of play, a hash each second, against tests/reference/simulation.txt.
+/// To find what differs, write the state of the ticks around the first differing line with the code before and after the
+/// change and compare the two: SIMULATION_DUMP="WORLD FROM TO" dotnet test writes build-probe/simulation-port.txt.
 /// </summary>
 public class SimulationTests
 {
@@ -19,7 +19,7 @@ public class SimulationTests
 
     private static List<(string Name, string Path)> Worlds()
     {
-        string root = Path.Combine(Reference.Home, "worlds3d");
+        string root = Path.Combine(Reference.Repository, "worlds3d");
         return Directory.GetFiles(root, "*.vwr", SearchOption.AllDirectories)
             .Select(path => (Path.GetRelativePath(root, path).Replace('\\', '/'), path))
             .OrderBy(w => w.Item1, StringComparer.Ordinal).ToList();
@@ -36,7 +36,7 @@ public class SimulationTests
     }
 
     [Fact]
-    public void EveryWorldRunsAsInTheOriginal()
+    public void EveryWorldRunsAsInTheReference()
     {
         var worlds = Worlds();
         var outputs = new string[worlds.Count];

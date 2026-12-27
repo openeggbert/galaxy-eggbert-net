@@ -9,7 +9,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <ProjectReference Include="../../src/GalaxyEggbert.Core/GalaxyEggbert.Core.csproj" />
     <ProjectReference Include="../../src/GalaxyEggbert.Game/GalaxyEggbert.Game.csproj" />
-    <AssemblyMetadata Include="GalaxyEggbertHome" Value="$(GalaxyEggbertHome)" />
     <AssemblyMetadata Include="Repository" Value="$(MSBuildThisFileDirectory)../.." />
   </ItemGroup>
 </Project>
