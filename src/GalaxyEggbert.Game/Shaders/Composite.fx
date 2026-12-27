@@ -1,4 +1,4 @@
-// The glow laid over the picture. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// The glow laid over the picture. Ported from the C++ game's GLSL, kept by hand since.
 
 sampler2D uTexture : register(s0);
 sampler2D uBloom : register(s1);

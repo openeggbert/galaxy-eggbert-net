@@ -1,4 +1,4 @@
-// Ultra: what each pixel shows, the models. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// Ultra: what each pixel shows, the models. Ported from the C++ game's GLSL, kept by hand since.
 
 float4x4 uBones[56];
 float4x4 World;

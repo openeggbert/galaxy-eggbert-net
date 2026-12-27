@@ -5,3 +5,4 @@ obj/
 .vs/
 .idea/
 /run/
+__pycache__/

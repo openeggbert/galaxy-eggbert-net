@@ -1,4 +1,4 @@
-// The edges smoothed (FXAA). From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// The edges smoothed (FXAA). Ported from the C++ game's GLSL, kept by hand since.
 
 sampler2D uTexture : register(s0);
 float2 uTexel;

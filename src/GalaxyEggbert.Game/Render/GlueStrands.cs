@@ -2,7 +2,9 @@ using static GalaxyEggbert.Game.BoltPaths;
 
 namespace GalaxyEggbert.Game;
 
-/// <summary>The strands of glue on a Blupi that is stuck: lines traced from the four pictures of the original.</summary>
+/// <summary>The strands of glue on a Blupi that is stuck: the centre lines of the painted ones in element.png's frames 168-171,
+/// in the glue model's space (64 px a block, the icon's centre the origin, y up) with their half width. Written by
+/// tools/glue/glue_strands.py, not edited by hand.</summary>
 public static class GlueStrands
 {
     public static readonly BoltPoint[] kGluePoints =

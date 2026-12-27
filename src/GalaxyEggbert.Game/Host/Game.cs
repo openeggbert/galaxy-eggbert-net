@@ -75,6 +75,7 @@ public sealed partial class GalaxyEggbertGame
         perfEnabled_ = Env("GALAXY_PERF") is ['1', ..];
         modelCulling_ = Env("GALAXY_MODEL_CULL") is not ['0', ..];
         sound_ = new Sound(soundDevice_);
+        if (Env("GALAXY_SOUND_LOG") is not (null or ['0', ..])) sound_.Requested = LogSound;
         graphics_ = new GraphicsDeviceManager(this) { GraphicsProfile = GraphicsProfile.HiDef };
         saveData_.Load();
         ApplyLanguage();
@@ -84,6 +85,15 @@ public sealed partial class GalaxyEggbertGame
         // FNA has no Microsoft.Devices.Sensors: turning by tilting the device plays only from a recording.
         inputPad_.SetAccelerometerSupported(false);
         keyWatcher_ = new KeyWatcher(KeyPressed);
+    }
+
+    /// <summary>GALAXY_SOUND_LOG=1: a line per sound asked for and one per sound started, to see a sound fired again and again
+    /// (tools/verify_death_sounds.sh).</summary>
+    private static void LogSound(SoundRequest request)
+    {
+        if (request.Outcome == SoundOutcome.OutOfReach) return;
+        Log($"sound request {request.Channel}");
+        if (request.Outcome == SoundOutcome.Played) Log($"sound {request.Channel} at {(long)(Clock.Now * 1000.0)} ms");
     }
 
     /// <summary>A key going down, in the order they come, also when it is up again before the next tick.</summary>

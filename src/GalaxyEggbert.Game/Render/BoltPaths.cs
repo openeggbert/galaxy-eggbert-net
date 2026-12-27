@@ -1,7 +1,7 @@
 namespace GalaxyEggbert.Game;
 
-/// <summary>The lightning's lines, from the original's BoltPaths.hpp (made from object-m.png's frames 305-307): each
-/// frame's centre lines (x, y in the cell, -0.5..0.5, y up) with the bolt's half width there.</summary>
+/// <summary>The lightning's lines, written by tools/bolt/bolt_paths.py from object-m.png's frames 305-307: each frame's
+/// centre lines (x, y in the cell, -0.5..0.5, y up) with the bolt's half width there. Not edited by hand.</summary>
 public static class BoltPaths
 {
     public readonly record struct BoltPoint(float X, float Y, float HalfWidth);

@@ -1,4 +1,4 @@
-// Ultra: the particles. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// Ultra: the particles. Ported from the C++ game's GLSL, kept by hand since.
 
 float4x4 World;
 float4x4 View;

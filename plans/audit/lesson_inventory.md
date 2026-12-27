@@ -1,0 +1,11 @@
+# What each world leaves out of its original (generated)
+
+`tools/audit/lesson_inventory.py`; the audit of each finding is in `world_lessons.notes.csv`.
+Clusters are the original map's cells (x, y; 64 px tiles), `xN` the cells in the cluster.
+
+| World | Missing (original's cells) | Thinned (original -> Galaxy) | Added |
+|---|---|---|---|
+| 013 | - | helicopter 13 -> 4 | - |
+| 046 | bar: (47,19)x1 | crate 8 -> 1 | - |
+| 112 | water: (22,26)x11 (19,17)x2 | - | - |
+| 124 | - | mine 18 -> 2; moving mine 4 -> 1 | - |

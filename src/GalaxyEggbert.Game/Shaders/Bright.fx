@@ -1,4 +1,4 @@
-// The glow: what shines. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// The glow: what shines. Ported from the C++ game's GLSL, kept by hand since.
 
 sampler2D uTexture : register(s0);
 

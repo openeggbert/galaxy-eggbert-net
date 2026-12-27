@@ -1,4 +1,4 @@
-// The glow: blurred one way. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// The glow: blurred one way. Ported from the C++ game's GLSL, kept by hand since.
 
 sampler2D uTexture : register(s0);
 float2 uStep;

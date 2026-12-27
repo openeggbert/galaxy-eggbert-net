@@ -1,4 +1,4 @@
-// The models. From the original's GLSL (tools/shaders/glsl2fx.py), kept by hand since.
+// The models. Ported from the C++ game's GLSL, kept by hand since.
 
 float4x4 uBones[56];
 float4x4 World;

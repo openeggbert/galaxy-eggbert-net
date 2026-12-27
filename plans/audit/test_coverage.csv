@@ -1,0 +1,48 @@
+case,area,method,test,status,notes
+crate push speed/ramp/stack/power vs original,gameplay,unit+differential,VerifyInteractionSystem (Crate push timing against the original),pass,per-20Hz-tick positions equal to CaisseGetMove's
+crate pull speed and contact distance,gameplay,unit,VerifyInteractionSystem (Crates in 3D),pass,
+crate wall/gap/stacking/nearest of a row,gameplay,unit,VerifyInteractionSystem (Crates in 3D),pass,
+crate between two cells is a box for Blupi,gameplay,unit,VerifyBlupiMovement (Crates),pass,
+crate push in the campaign,gameplay,autoplay,tools/autoplay/world0{12,14,22,23,24,25,41,42,46,58,65,66,91,92,93,94,95}.txt world1{01,04,15,21,22,23,24}.txt,pass,2026-11-01 after BD-0014 (continuous crates): 24/24; push targets recomputed (Blupi stops 57 px behind the crate's goal; crate waits tol 0.06); 041 needed the lane slide (M3D-0002)
+crate push live at normal speed,gameplay,live trace + screenshots,plans/evidence/crate-push-012.png; qa_live 012,pass (machine),a human play pass still to do
+crate push walking past its side,gameplay,unit,VerifyInteractionSystem,pass,
+jump while pushing / beside a moving crate,gameplay,unit+autoplay,VerifyBlupiMovement; world012.txt,pass,
+lifts dwell/travel/ride (D43 D52 D54 D57),gameplay,unit,VerifyInteractionSystem; VerifyBlupiMovement,pass,
+moving-platform jump windows,gameplay,engine search (autoplay_search),build-probe/fb-061-*.out,pass (061),BD-0006: 061 ladder ~5 frames at 8.33 cells/s -> 4-56 frames at 3.33 + 30-tick dwell; a human play pass still to do
+lift speeds within the original envelope,world data,static,tools/audit/lift_envelope.py,pass,0 lifts over the original's 4.01 cells/s (was 31; BD-0006)
+crate support needs a solid mask,gameplay,unit,VerifyInteractionSystem (over water),pass,BD-0003
+editor variant cycling and auto-tiling,editor,unit+integration+live,VerifyGEWorldEditor (ED-0001/0006/0007); tools/qa_steps/editor_bigdecor_cycle.txt; tools/qa_steps/editor_autotile.txt,pass,block and BigDecor families; live 2026-11-04 with the saved world read back
+editor slots 3x10 save/edit/play-test/reopen,editor,unit+live,VerifyGEEditorStorage; tools/qa_steps/editor_playtest.txt,pass,live 2026-11-03 (ED-0004): place / dice (save + play-test) / back in the editor on the saved world
+world format round trip (BMD1 types 1-4),format,unit,VerifyShippedWorlds; MoveObjectRecordTests; BigDecorRecordTests; HintZoneRecordTests,pass,a BMD1 record with type > 4 is not yet round-tripped
+golden frames and trace,render+behaviour,golden,tools/verify_golden_frames.sh; tools/verify_golden_trace.sh,pass,re-baselined 2026-11-04 (the references were from July: the old walking speed and camera); byte-exact and deterministic: any later visual or movement change fails them on purpose
+follow star vs decor/water/blocks,gameplay,unit,VerifyInteractionSystem (BD-0004),pass,
+all playthroughs after D60/BD-0006/BD-0003/BD-0004,gameplay,autoplay,tools/autoplay_all.sh (78 scripts) + campaign.txt,pass,2026-11-01: 78/78; campaign 761140 ticks
+crate rests anywhere / stops on release (OR-0022),gameplay,unit,VerifyInteractionSystem (Crates in 3D; timing),pass,BD-0014
+crate overhang onto a crate / ledge / water by the 20 px support (OR-0023),gameplay,unit,VerifyInteractionSystem (Crates in 3D; timing),pass,BD-0014
+crate pull with little room behind / pulled again (OR-0021),gameplay,unit,VerifyInteractionSystem (timing),pass,BD-0014
+crate lane slide (a sliver across blocks a push),gameplay,unit+autoplay,VerifyInteractionSystem; world041.txt,pass,M3D-0002
+autoplay crate waits with tol and rest logging,tooling,unit,VerifyAutoplay,pass,
+creature speed and rest per type (OR-0005),world data,static audit,tools/audit/patrol_envelope.py,pass,BD-0016: 0 creatures off their type's original timing (world999 exhibition excluded)
+leaving a vehicle only on the ground / off lifts / both feet / skate slow (OR-0020),gameplay,unit+autoplay,VerifyBlupiMovement; world025/065/102/114.txt,pass,
+helicopter ceiling crash (OR-0019),gameplay,unit+autoplay,VerifyBlupiMovement; world043/115/125.txt,pass,
+lift rider's clip (OR-0018),gameplay,unit,VerifyBlupiMovement,pass,clip only; riding unchanged
+typed cheats (OR-0007),input,unit,VerifyGEInputPad; VerifyBlupiMovement (cheat effects),pass,the effects' host wiring has no automated test (live check to do)
+skateboard put down at DeposeSkate tick 12 / taken at TakeSkate tick 8 (OR-0003),gameplay,live,autoplay world102 dismount with `shots 75`,pass,"2026-11-05: frame by frame (game ticks, 3 per original tick): put down: the board in his hand to +35, on the ground from +37 (12.3 original ticks); taken: on the ground to +23, in his hand from +24 (the original's tick 8); never two (the board left of him at the take is the next of the deck's five); plans/evidence/skate-take-and-dismount.png (top row put down, bottom row take); no unit test"
+Bye farewell clip plays (OR-0002),gameplay,live,qa_live with AUTOPLAY_REALTIME=1; plans/evidence/bye-farewell.png,pass,
+setup toggles saved and mirrored pad (OR-0010),ui,unit+live,VerifyGEInputPad; VerifyGESaveData; plans/evidence/auto-zoom.png,pass,accelerometer untested (no sensor here)
+drink Hide drawn translucent (OR-0016),render,live,plans/evidence/hide-drink.png,pass,
+editor animates tiles and objects (OR-0013),editor,live,plans/evidence/editor-animates.png (frame difference with the camera still),pass,
+world music stored and played (OR-0014),format+editor,unit+live log,WorldTests (music beside sky); VerifyGEWorldEditor (M steps it; undo); game.log 'music ... playing',pass,not heard (silent runs)
+Galaxy loading screen over the title scene (OR-0009),menu,live,plans/evidence/loading.png,pass,
+editor world list on the title scene (OR-0012),editor,unit+live,VerifyGEEditorStorage (slot/trash/back rects); plans/evidence/editor-browser.png,pass,
+deaths drawn with the original element sprites (OR-0015),render,live,plans/evidence/death-mine.png; plans/evidence/death-lava.png,pass,lava ascent icon hidden during its 30-tick hold
+teleport arrival under the partner; re-entry after leaving (BD-0017),gameplay,unit+autoplay,VerifyInteractionSystem (destination); 034 051 065 066 094 095 102 106 124,pass,
+teleport arrival sparkles; no arrival sound (BD-0017),render+audio,unit+live,VerifyInteractionSystem (two ObjectType27 to the nearest wall); plans/evidence/teleport-arrival.png (original vs Galaxy),pass,
+Blupi sounds 5/34/35/36/37/39 at the original moments (BD-0018),audio,unit,VerifyBlupiMovement (event ticks),pass,heard only in code: game runs are silent
+hanging clips StopSuspend/MarchSuspend from suspendu*.rd4 (BD-0018),render,live,plans/evidence/hanging.png (probe world 995),pass,
+head shake on an unused action press (BD-0019),gameplay+render,unit+live,VerifyBlupiMovement (Non 18 ticks); plans/evidence/head-shake.png,pass,
+stepping forward off a ledge behind him (BD-0020),gameplay,unit+autoplay,VerifyBlupiMovement (Advance; vehicles at a ledge); all playthroughs,pass,
+contact boxes of MoveObjectDetect for hazards and pickups (BD-0021),gameplay,unit+autoplay,VerifyInteractionSystem (0.5 misses / 0.4 touches / a cell below misses; grace 30 px); all playthroughs,pass,
+pickup reward when its flight starts off screen (BD-0022),gameplay,unit+autoplay,VerifyInteractionSystem (projection clamped); 043,pass,
+one key a colour; a treasure with keys held (BD-0023),gameplay,unit+autoplay,VerifyInteractionSystem; 023 199; all playthroughs,pass,
+vehicle boarding by box contact; floating helicopter on contact (BD-0024),gameplay,autoplay,all playthroughs,pass,
