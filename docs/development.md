@@ -5,7 +5,8 @@
 | | |
 |---|---|
 | `src/GalaxyEggbert.Core/` | the worlds, the rules, the simulation and the network game's messages; no FNA |
-| `src/GalaxyEggbert.Game/` | the program: `Host/` (phases, input, tick order, drawing), `Render/`, `Shaders/`, `Engine/`, `Editor/`, `Ui/`, `Text/`, `Net/`, `Demo/`, `Files/` |
+| `src/GalaxyEggbert.Game/` | the program: `Host/` (phases, input, tick order, drawing), `Render/`, `Shaders/`, `Engine/`, `Editor/`, `Ui/`, `Text/`, `Net/`, `Demo/`, `Files/`, `Platform/` (what the engines and systems do differently) |
+| `src/GalaxyEggbert.{MonoGame,Kni,Android,Web,WebFna}/` | the same sources over another engine or for another system; `Game.props` is what all share |
 | `tests/GalaxyEggbert.Tests/` | the unit tests; `tests/reference/` and `tests/golden/` hold what they and the scripts compare with |
 | `Content/`, `avatars3d/`, `textures3d/`, `worlds3d/` | the pictures, sounds and music, the models, the worlds ([assets.md](assets.md), [worlds.md](worlds.md)) |
 | `tools/` | the checks, the world generators and the makers of the assets |
@@ -39,6 +40,24 @@ What to run after a change:
 - a world: see [worlds.md](worlds.md);
 - the network: `tools/net_players.sh all`.
 
+## The other engines and systems
+
+`GALAXY_ENGINE=MonoGame` or `Kni` runs `tools/run.sh` and the checks over that engine (build its project first). Their golden frames
+may differ from FNA's by 0.015 (root mean square), nearly all of it Ultra's film grain.
+
+Each effect is compiled twice (`tools/shaders/build.sh`): `.fxb` for FNA, `.mgfx` for MonoGame and KNI, whose compiler has traps that the
+scripts beside it look after:
+
+- it leaves out a register that a shader does not read and then shifts all after it (`check_mgfx.py`; the `#ifdef MGFX` lines);
+- it writes 16-bit arithmetic for telephones and an `#extension` that browsers refuse (`fit_mgfx.py`);
+- MonoGame gives a texture to a sampler by its place, not by its name (`samplers.py`).
+
+A shader that an engine refuses is left out with a line in the log ("the shader ... failed"): the game goes on without shadows, say.
+
+The web pages are tried with `node tools/try_web.mjs <folder>`; without the graphics card High and Ultra take minutes there, so set
+`CHROME_GPU="--use-angle=gl-egl"`. .NET in the browser can be called back by C only through a static method, and FNA's page works only
+compiled ahead of time: .NET's interpreter there mixes up SDL's 64-bit flags. How the packages are made is in [releasing.md](releasing.md).
+
 ## References
 
 `tests/reference/*.txt` and `tests/golden/golden_trace.txt` were written by the C++ game. They still hold, so the
@@ -61,5 +80,5 @@ the first argument that is no longer given).
 ## Environment variables for looking at the game
 
 `GALAXY_USER_DIR` (the player's folder), `GALAXY_EFFECTS` (0, low, medium, high, ultra), `GALAXY_TEXTURES`,
-`GALAXY_PERF=1` (times in the log), `GALAXY_SOUND_LOG=1` (each sound asked for and started), `GALAXY_NET_*`
+`GALAXY_TILT=0,-0.2,0.2` (an accelerometer leaning so, a second each), `GALAXY_PERF=1` (times in the log), `GALAXY_SOUND_LOG=1` (each sound asked for and started), `GALAXY_NET_*`
 (`tools/net_players.sh`), `AUTOPLAY_SHOTS=N` (a picture every N ticks of a script), `AUTOPLAY_REALTIME=1`.
