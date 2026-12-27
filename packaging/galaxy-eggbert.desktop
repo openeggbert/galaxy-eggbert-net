@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Galaxy Eggbert
+GenericName=Platform game
+Comment=A 3D remake of Speedy Blupi
+Comment[cs]=3D předělávka hry Speedy Blupi
+Exec=galaxy-eggbert
+Icon=galaxy-eggbert
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=blupi;eggbert;platformer;
+StartupWMClass=GalaxyEggbert

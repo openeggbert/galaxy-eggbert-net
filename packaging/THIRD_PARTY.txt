@@ -1,0 +1,32 @@
+Galaxy Eggbert - third-party components
+=======================================
+
+Galaxy Eggbert itself is free software under the GNU General Public License,
+version 3 (LICENSE), with an additional permission (LICENSE-EXCEPTION.md).
+
+What a package holds besides the game depends on its engine and platform; the
+license texts are in licenses/:
+
+- FNA, FNA3D and FAudio (Microsoft Public License; zlib License):
+  the packages for Windows, Linux and the web without an engine in their names.
+  https://github.com/FNA-XNA
+- MonoGame (Microsoft Public License, parts MIT), with SDL2 (zlib License) and
+  OpenAL Soft (GNU LGPL 2 or later, a separate library that can be replaced):
+  the packages with "monogame" in their names, and Android's.
+  https://github.com/MonoGame/MonoGame
+- KNI (Microsoft Public License, parts MIT), with SDL2 and OpenAL Soft on the
+  computers: the packages with "kni" in their names.
+  https://github.com/kniEngine/kni
+- SDL3 (zlib License): with FNA. https://libsdl.org
+- .NET, its runtime and libraries (MIT License). https://github.com/dotnet/runtime
+
+Game data
+---------
+
+Galaxy Eggbert is a 3D remake of Speedy Blupi / Speedy Eggbert for mobile
+(mobile-eggbert, MIT License, Copyright (c) 2013 Daniel Roux;
+https://github.com/openeggbert/mobile-eggbert), from whose package its 2D
+graphics, sounds and music come. Speedy Blupi and Speedy Eggbert are original
+creations of EPSITEC SA. The 3D models and the 2x graphics were converted and
+rendered from the original Ray Dream Studio scenes. The 3D worlds are original
+Galaxy Eggbert designs.

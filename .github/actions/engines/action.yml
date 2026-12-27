@@ -1,0 +1,19 @@
+name: Sources of FNA and SDL
+description: Fetches the versions of tools/native/versions.sh and sets FNA_HOME and SDL_SOURCE.
+inputs:
+  fna:
+    required: true
+  sdl:
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FNA: ${{ inputs.fna }}
+        SDL: ${{ inputs.sdl }}
+      run: |
+        git clone -q --depth 1 --recursive --shallow-submodules -b "$FNA" https://github.com/FNA-XNA/FNA "$HOME/deps/FNA"
+        git clone -q --depth 1 -b "$SDL" https://github.com/libsdl-org/SDL "$HOME/deps/SDL3-release"
+        echo "FNA_HOME=$HOME/deps/FNA" >> "$GITHUB_ENV"
+        echo "SDL_SOURCE=$HOME/deps/SDL3-release" >> "$GITHUB_ENV"
