@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <title>Galaxy Eggbert</title>
+    <base href="./">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="page.css">
+</head>
+<body>
+    <div id="loading">
+        <img src="icon.png" alt="">
+        <h1>Galaxy Eggbert</h1>
+        <progress id="bar" max="1" value="0"></progress>
+        <p id="note">Loading...</p>
+        <button id="play" hidden>Play</button>
+    </div>
+    <div id="app"></div>
+    <div id="blazor-error-ui" hidden></div>
+
+    <script src="_content/nkast.Wasm.JSInterop/js/JSObject.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Window.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Document.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Navigator.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Gamepad.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Dom/js/Media.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.XHR/js/XHR.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Canvas/js/Canvas.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Canvas/js/CanvasGLContext.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.Audio/js/Audio.10.0.3.js"></script>
+    <script src="_content/nkast.Wasm.XR/js/XR.10.0.3.js"></script>
+    <script>
+        // The keys that scroll a page or leave it belong to the game.
+        addEventListener('keydown', event => {
+            if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'F1', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'].includes(event.key) &&
+                !event.ctrlKey && !event.metaKey && !event.altKey && window.theInstance) event.preventDefault();
+        });
+        addEventListener('wheel', event => event.preventDefault(), { passive: false });
+        window.startFrames = game => {
+            window.theInstance = game;
+            const canvas = document.getElementById('theCanvas'), holder = document.getElementById('canvasHolder');
+            canvas.width = holder.clientWidth;
+            canvas.height = holder.clientHeight;
+            canvas.addEventListener('contextmenu', event => event.preventDefault());
+            // The page may never come back once it is hidden.
+            document.addEventListener('visibilitychange', () => { if (document.hidden && window.theInstance) game.invokeMethod('Hidden'); });
+            const frame = () => {
+                if (game.invokeMethod('Frame')) requestAnimationFrame(frame);
+                else window.theInstance = null;
+            };
+            requestAnimationFrame(frame);
+        };
+    </script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same game on Android, over MonoGame: GalaxyEggbert.Game's sources. It needs the .NET 10 SDK with the android workload:
+       tools/release/android.sh builds it. -->
+  <PropertyGroup>
+    <!-- Android 16 QPR2, API level 36.1. -->
+    <TargetFramework>net10.0-android36.1</TargetFramework>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);MONOGAME</DefineConstants>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <ApplicationId>org.openeggbert.galaxyeggbert.net</ApplicationId>
+    <ApplicationTitle>Galaxy Eggbert</ApplicationTitle>
+    <ApplicationDisplayVersion>$(GameVersion)</ApplicationDisplayVersion>
+    <!-- Every published APK has a higher one. -->
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <GalaxyAndroidPlatforms Condition="'$(GalaxyAndroidPlatforms)' == ''">android-arm64;android-x64</GalaxyAndroidPlatforms>
+    <RuntimeIdentifiers>$(GalaxyAndroidPlatforms)</RuntimeIdentifiers>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidStoreUncompressedFileExtensions>.zip</AndroidStoreUncompressedFileExtensions>
+  </PropertyGroup>
+  <Import Project="../GalaxyEggbert.Game/Game.props" />
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Android" Version="$(MonoGameVersion)" />
+    <!-- The game's files, packed by tools/release/data_files.py; MainActivity unpacks them at the first start. -->
+    <AndroidAsset Include="$(GameDataZip)" LogicalName="game.zip" Condition="'$(GameDataZip)' != ''" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!-- The game as a web page over KNI (WebGL 2): GalaxyEggbert.Game's sources. tools/release/web.sh builds it and adds the game's files.
+       It needs the .NET 10 SDK with the wasm-tools workload, so it is not in the solution. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);KNI;WEB</DefineConstants>
+    <!-- CA1416: the whole program is the browser's. BL0007 and the like do not concern one empty page. -->
+    <NoWarn>$(NoWarn);CA1416;NU1701</NoWarn>
+    <CompressionEnabled>false</CompressionEnabled>
+    <BlazorEnableTimeZoneSupport>true</BlazorEnableTimeZoneSupport>
+    <OverrideHtmlAssetPlaceholders>false</OverrideHtmlAssetPlaceholders>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+  </PropertyGroup>
+  <Import Project="../GalaxyEggbert.Game/Game.props" />
+  <ItemGroup>
+    <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="$(KniVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden; font-family: sans-serif; }
+#canvasHolder { position: fixed; inset: 0; }
+#canvasHolder canvas { touch-action: none; outline: none; display: block; }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.2em; z-index: 1; background: #000; }
+[hidden] { display: none !important; }
+#loading h1 { margin: 0; font-size: 2.4em; }
+#loading img { width: 96px; height: 96px; }
+#bar { width: 18em; max-width: 80vw; }
+#note { min-height: 1.3em; margin: 0; text-align: center; padding: 0 1em; }
+#play { font-size: 1.6em; padding: .4em 1.6em; border: 0; border-radius: .4em; background: #ffd500; color: #000; cursor: pointer; }
+#loading a { color: #999; }
