@@ -1,0 +1,63 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "helicopter_rd_3dc7f4",
+      "vertices": "helicopter_rd_3dc7f4.verts.bin",
+      "indices": "helicopter_rd_3dc7f4.idx.bin",
+      "vertexStride": 52,
+      "texture": "helicopter_rd_3dc7f4.png",
+      "diffuseColor": [
+        0.04811861634393292,
+        0.5754130955839954,
+        0.9114075004063535,
+        1.0
+      ]
+    },
+    {
+      "name": "helicopter_rd_f5444f",
+      "vertices": "helicopter_rd_f5444f.verts.bin",
+      "indices": "helicopter_rd_f5444f.idx.bin",
+      "vertexStride": 52,
+      "texture": "helicopter_rd_f5444f.png",
+      "diffuseColor": [
+        0.91788603851473,
+        0.05925352111727415,
+        0.07932181648664352,
+        1.0
+      ]
+    },
+    {
+      "name": "helicopter_rd_f5f53d",
+      "vertices": "helicopter_rd_f5f53d.verts.bin",
+      "indices": "helicopter_rd_f5f53d.idx.bin",
+      "vertexStride": 52,
+      "texture": "helicopter_rd_f5f53d.png",
+      "diffuseColor": [
+        0.91788603851473,
+        0.91788603851473,
+        0.04811861634393292,
+        1.0
+      ]
+    },
+    {
+      "name": "helicopter_rd_c7c7c7",
+      "vertices": "helicopter_rd_c7c7c7.verts.bin",
+      "indices": "helicopter_rd_c7c7c7.idx.bin",
+      "vertexStride": 52,
+      "texture": "helicopter_rd_c7c7c7.png",
+      "diffuseColor": [
+        0.5754130955839954,
+        0.5754130955839954,
+        0.5754130955839954,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "fish_rd_1bdfff",
+      "vertices": "fish_rd_1bdfff.verts.bin",
+      "indices": "fish_rd_1bdfff.idx.bin",
+      "vertexStride": 52,
+      "texture": "fish_rd_1bdfff.png",
+      "diffuseColor": [
+        0.010979339119185963,
+        0.7445777288949111,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "fish_rd_1b1b1b",
+      "vertices": "fish_rd_1b1b1b.verts.bin",
+      "indices": "fish_rd_1b1b1b.idx.bin",
+      "vertexStride": 52,
+      "texture": "fish_rd_1b1b1b.png",
+      "diffuseColor": [
+        0.010979339119185963,
+        0.010979339119185963,
+        0.010979339119185963,
+        1.0
+      ]
+    },
+    {
+      "name": "fish_rd_ffffff",
+      "vertices": "fish_rd_ffffff.verts.bin",
+      "indices": "fish_rd_ffffff.idx.bin",
+      "vertexStride": 52,
+      "texture": "fish_rd_ffffff.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "fish_rd_ff1b1b",
+      "vertices": "fish_rd_ff1b1b.verts.bin",
+      "indices": "fish_rd_ff1b1b.idx.bin",
+      "vertexStride": 52,
+      "texture": "fish_rd_ff1b1b.png",
+      "diffuseColor": [
+        1.0,
+        0.010979339119185963,
+        0.010979339119185963,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

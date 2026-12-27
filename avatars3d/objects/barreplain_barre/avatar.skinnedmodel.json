@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "barreplain_rd_0e9bc9",
+      "vertices": "barreplain_rd_0e9bc9.verts.bin",
+      "indices": "barreplain_rd_0e9bc9.idx.bin",
+      "vertexStride": 52,
+      "texture": "barreplain_rd_0e9bc9.png",
+      "diffuseColor": [
+        0.00440084974745434,
+        0.3303437128042374,
+        0.5903564080535254,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

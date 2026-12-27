@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "tentacle_rd_38b938",
+      "vertices": "tentacle_rd_38b938.verts.bin",
+      "indices": "tentacle_rd_38b938.idx.bin",
+      "vertexStride": 52,
+      "texture": "tentacle_rd_38b938.png",
+      "diffuseColor": [
+        0.039681909478526005,
+        0.4889025763098595,
+        0.039681909478526005,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

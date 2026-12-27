@@ -1,0 +1,63 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bd_enfant08_rd_tex_p04_Sphere",
+      "vertices": "bd_enfant08_rd_tex_p04_Sphere.verts.bin",
+      "indices": "bd_enfant08_rd_tex_p04_Sphere.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant08_rd_tex_p04_Sphere.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant08_rd_tex_p05_Sphere",
+      "vertices": "bd_enfant08_rd_tex_p05_Sphere.verts.bin",
+      "indices": "bd_enfant08_rd_tex_p05_Sphere.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant08_rd_tex_p05_Sphere.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant08_rd_353986",
+      "vertices": "bd_enfant08_rd_353986.verts.bin",
+      "indices": "bd_enfant08_rd_353986.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant08_rd_353986.png",
+      "diffuseColor": [
+        0.03663616655983711,
+        0.041435575208927454,
+        0.2408788273666016,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant08_rd_00d100",
+      "vertices": "bd_enfant08_rd_00d100.verts.bin",
+      "indices": "bd_enfant08_rd_00d100.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant08_rd_00d100.png",
+      "diffuseColor": [
+        0.0,
+        0.6382832153523972,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

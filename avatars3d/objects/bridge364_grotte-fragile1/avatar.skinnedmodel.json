@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bridge364_rd_955107",
+      "vertices": "bridge364_rd_955107.verts.bin",
+      "indices": "bridge364_rd_955107.idx.bin",
+      "vertexStride": 52,
+      "texture": "top.png",
+      "diffuseColor": [
+        0.3013186648809051,
+        0.0835351274258047,
+        0.0021671826625387,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

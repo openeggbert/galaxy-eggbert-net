@@ -1,0 +1,89 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bd_enfant12_rd_tex_p05_Cylindre",
+      "vertices": "bd_enfant12_rd_tex_p05_Cylindre.verts.bin",
+      "indices": "bd_enfant12_rd_tex_p05_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_tex_p05_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant12_rd_tex_p07_Cylindre",
+      "vertices": "bd_enfant12_rd_tex_p07_Cylindre.verts.bin",
+      "indices": "bd_enfant12_rd_tex_p07_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_tex_p07_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant12_rd_2a9fc6",
+      "vertices": "bd_enfant12_rd_2a9fc6.verts.bin",
+      "indices": "bd_enfant12_rd_2a9fc6.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_2a9fc6.png",
+      "diffuseColor": [
+        0.023482025412993175,
+        0.3509753340455398,
+        0.5672076769793062,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant12_rd_tex_p11_Cylindre",
+      "vertices": "bd_enfant12_rd_tex_p11_Cylindre.verts.bin",
+      "indices": "bd_enfant12_rd_tex_p11_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_tex_p11_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant12_rd_00d600",
+      "vertices": "bd_enfant12_rd_00d600.verts.bin",
+      "indices": "bd_enfant12_rd_00d600.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_00d600.png",
+      "diffuseColor": [
+        0.0,
+        0.6756679518897253,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant12_rd_tex_p13_Cylindre",
+      "vertices": "bd_enfant12_rd_tex_p13_Cylindre.verts.bin",
+      "indices": "bd_enfant12_rd_tex_p13_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant12_rd_tex_p13_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bd_meca1_rd_797979",
+      "vertices": "bd_meca1_rd_797979.verts.bin",
+      "indices": "bd_meca1_rd_797979.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_meca1_rd_797979.png",
+      "diffuseColor": [
+        0.19424032611459402,
+        0.19424032611459402,
+        0.19424032611459402,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_meca1_rd_a4a4a4",
+      "vertices": "bd_meca1_rd_a4a4a4.verts.bin",
+      "indices": "bd_meca1_rd_a4a4a4.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_meca1_rd_a4a4a4.png",
+      "diffuseColor": [
+        0.37490163979327484,
+        0.37490163979327484,
+        0.37490163979327484,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

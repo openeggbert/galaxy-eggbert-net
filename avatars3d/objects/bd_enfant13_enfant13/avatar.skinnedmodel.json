@@ -1,0 +1,128 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bd_enfant13_rd_tex_p05_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p05_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p05_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p05_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_tex_p07_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p07_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p07_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p07_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_ec6f33",
+      "vertices": "bd_enfant13_rd_ec6f33.verts.bin",
+      "indices": "bd_enfant13_rd_ec6f33.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_ec6f33.png",
+      "diffuseColor": [
+        0.8460233178722595,
+        0.1602914448191345,
+        0.03341719659337489,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_tex_p10_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p10_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p10_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p10_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_tex_p12_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p12_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p12_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p12_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_36b3dc",
+      "vertices": "bd_enfant13_rd_36b3dc.verts.bin",
+      "indices": "bd_enfant13_rd_36b3dc.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_36b3dc.png",
+      "diffuseColor": [
+        0.03730075329505757,
+        0.45370582911939067,
+        0.7199210670485409,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_tex_p16_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p16_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p16_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p16_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_00ed00",
+      "vertices": "bd_enfant13_rd_00ed00.verts.bin",
+      "indices": "bd_enfant13_rd_00ed00.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_00ed00.png",
+      "diffuseColor": [
+        0.0,
+        0.8543007032899899,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "bd_enfant13_rd_tex_p18_Cylindre",
+      "vertices": "bd_enfant13_rd_tex_p18_Cylindre.verts.bin",
+      "indices": "bd_enfant13_rd_tex_p18_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "bd_enfant13_rd_tex_p18_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

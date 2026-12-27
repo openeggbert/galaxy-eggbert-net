@@ -1,0 +1,50 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "bird_rd_f8f8f8",
+      "vertices": "bird_rd_f8f8f8.verts.bin",
+      "indices": "bird_rd_f8f8f8.idx.bin",
+      "vertexStride": 52,
+      "texture": "bird_rd_f8f8f8.png",
+      "diffuseColor": [
+        0.9440683457980892,
+        0.9440683457980892,
+        0.9440683457980892,
+        1.0
+      ]
+    },
+    {
+      "name": "bird_rd_1f1f1f",
+      "vertices": "bird_rd_1f1f1f.verts.bin",
+      "indices": "bird_rd_1f1f1f.idx.bin",
+      "vertexStride": 52,
+      "texture": "bird_rd_1f1f1f.png",
+      "diffuseColor": [
+        0.014349874706802563,
+        0.014349874706802563,
+        0.014349874706802563,
+        1.0
+      ]
+    },
+    {
+      "name": "bird_rd_1fc2f7",
+      "vertices": "bird_rd_1fc2f7.verts.bin",
+      "indices": "bird_rd_1fc2f7.idx.bin",
+      "vertexStride": 52,
+      "texture": "bird_rd_1fc2f7.png",
+      "diffuseColor": [
+        0.014349874706802563,
+        0.5430027458006865,
+        0.9374824827715106,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

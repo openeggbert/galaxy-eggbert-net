@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "decoygreen_rd_6fe300",
+      "vertices": "decoygreen_rd_6fe300.verts.bin",
+      "indices": "decoygreen_rd_6fe300.idx.bin",
+      "vertexStride": 52,
+      "texture": "decoygreen_rd_6fe300.png",
+      "diffuseColor": [
+        0.16185971609476518,
+        0.7755914390466303,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

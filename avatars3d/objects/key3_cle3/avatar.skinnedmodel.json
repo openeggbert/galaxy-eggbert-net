@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "key3_rd_10a5d6",
+      "vertices": "key3_rd_10a5d6.verts.bin",
+      "indices": "key3_rd_10a5d6.idx.bin",
+      "vertexStride": 52,
+      "texture": "key3_rd_10a5d6.png",
+      "diffuseColor": [
+        0.005208478963291025,
+        0.37747385542687173,
+        0.6738595407338318,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

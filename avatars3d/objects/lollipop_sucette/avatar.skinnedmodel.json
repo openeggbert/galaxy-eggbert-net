@@ -1,0 +1,50 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "lollipop_rd_tex_p05_Cylindre",
+      "vertices": "lollipop_rd_tex_p05_Cylindre.verts.bin",
+      "indices": "lollipop_rd_tex_p05_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "lollipop_rd_tex_p05_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "lollipop_rd_tex_p07_Cylindre",
+      "vertices": "lollipop_rd_tex_p07_Cylindre.verts.bin",
+      "indices": "lollipop_rd_tex_p07_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "lollipop_rd_tex_p07_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "lollipop_rd_cd581f",
+      "vertices": "lollipop_rd_cd581f.verts.bin",
+      "indices": "lollipop_rd_cd581f.idx.bin",
+      "vertexStride": 52,
+      "texture": "lollipop_rd_cd581f.png",
+      "diffuseColor": [
+        0.6157600869234823,
+        0.09811617093614336,
+        0.014159286560001295,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

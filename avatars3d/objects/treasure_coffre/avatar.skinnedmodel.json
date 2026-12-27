@@ -1,0 +1,63 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "treasure_rd_ffca00",
+      "vertices": "treasure_rd_ffca00.verts.bin",
+      "indices": "treasure_rd_ffca00.idx.bin",
+      "vertexStride": 52,
+      "texture": "treasure_rd_ffca00.png",
+      "diffuseColor": [
+        1.0,
+        0.5970697121666518,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "treasure_rd_545454",
+      "vertices": "treasure_rd_545454.verts.bin",
+      "indices": "treasure_rd_545454.idx.bin",
+      "vertexStride": 52,
+      "texture": "treasure_rd_545454.png",
+      "diffuseColor": [
+        0.09065468189359736,
+        0.09065468189359736,
+        0.09065468189359736,
+        1.0
+      ]
+    },
+    {
+      "name": "treasure_rd_7f7f7f",
+      "vertices": "treasure_rd_7f7f7f.verts.bin",
+      "indices": "treasure_rd_7f7f7f.idx.bin",
+      "vertexStride": 52,
+      "texture": "treasure_rd_7f7f7f.png",
+      "diffuseColor": [
+        0.21404114048223255,
+        0.21404114048223255,
+        0.21404114048223255,
+        1.0
+      ]
+    },
+    {
+      "name": "treasure_rd_810000",
+      "vertices": "treasure_rd_810000.verts.bin",
+      "indices": "treasure_rd_810000.idx.bin",
+      "vertexStride": 52,
+      "texture": "treasure_rd_810000.png",
+      "diffuseColor": [
+        0.2224661538246206,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

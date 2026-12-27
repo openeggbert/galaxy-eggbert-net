@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "movingmine_rd_eb202c",
+      "vertices": "movingmine_rd_eb202c.verts.bin",
+      "indices": "movingmine_rd_eb202c.idx.bin",
+      "vertexStride": 52,
+      "texture": "movingmine_rd_eb202c.png",
+      "diffuseColor": [
+        0.8357426333732239,
+        0.014541950987839999,
+        0.025306828950105272,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "BLUPI_rd_tex_Corps",
+      "vertices": "BLUPI_rd_tex_Corps.verts.bin",
+      "indices": "BLUPI_rd_tex_Corps.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_tex_Corps.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_ffff00",
+      "vertices": "BLUPI_rd_ffff00.verts.bin",
+      "indices": "BLUPI_rd_ffff00.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_ffff00.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_000000",
+      "vertices": "BLUPI_rd_000000.verts.bin",
+      "indices": "BLUPI_rd_000000.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_000000.png",
+      "diffuseColor": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_tex_Corps_et_Cube",
+      "vertices": "BLUPI_rd_tex_Corps_et_Cube.verts.bin",
+      "indices": "BLUPI_rd_tex_Corps_et_Cube.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_tex_Corps_et_Cube.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_ff0000",
+      "vertices": "BLUPI_rd_ff0000.verts.bin",
+      "indices": "BLUPI_rd_ff0000.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_ff0000.png",
+      "diffuseColor": [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_tex_Sucette_Cylindre",
+      "vertices": "BLUPI_rd_tex_Sucette_Cylindre.verts.bin",
+      "indices": "BLUPI_rd_tex_Sucette_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_tex_Sucette_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_tex_Sucette_Groupe5_Cylindre",
+      "vertices": "BLUPI_rd_tex_Sucette_Groupe5_Cylindre.verts.bin",
+      "indices": "BLUPI_rd_tex_Sucette_Groupe5_Cylindre.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_tex_Sucette_Groupe5_Cylindre.png",
+      "diffuseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_fc7a3b",
+      "vertices": "BLUPI_rd_fc7a3b.verts.bin",
+      "indices": "BLUPI_rd_fc7a3b.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_fc7a3b.png",
+      "diffuseColor": [
+        0.9818974516898041,
+        0.19599417930148813,
+        0.0447042609466385,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_7f7f7f",
+      "vertices": "BLUPI_rd_7f7f7f.verts.bin",
+      "indices": "BLUPI_rd_7f7f7f.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_7f7f7f.png",
+      "diffuseColor": [
+        0.21404114048223255,
+        0.21404114048223255,
+        0.21404114048223255,
+        1.0
+      ]
+    },
+    {
+      "name": "BLUPI_rd_00ffff",
+      "vertices": "BLUPI_rd_00ffff.verts.bin",
+      "indices": "BLUPI_rd_00ffff.idx.bin",
+      "vertexStride": 52,
+      "texture": "BLUPI_rd_00ffff.png",
+      "diffuseColor": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "March",
+      "clip": "clips/March.clip.bin"
+    },
+    {
+      "name": "Jump",
+      "clip": "clips/Jump.clip.bin"
+    },
+    {
+      "name": "Air",
+      "clip": "clips/Air.clip.bin"
+    },
+    {
+      "name": "Down",
+      "clip": "clips/Down.clip.bin"
+    },
+    {
+      "name": "Up",
+      "clip": "clips/Up.clip.bin"
+    },
+    {
+      "name": "StopEcrase",
+      "clip": "clips/StopEcrase.clip.bin"
+    },
+    {
+      "name": "MarchEcrase",
+      "clip": "clips/MarchEcrase.clip.bin"
+    },
+    {
+      "name": "Balloon",
+      "clip": "clips/Balloon.clip.bin"
+    },
+    {
+      "name": "Teleporting",
+      "clip": "clips/Teleporting.clip.bin"
+    },
+    {
+      "name": "StopHelico",
+      "clip": "clips/StopHelico.clip.bin"
+    },
+    {
+      "name": "MarchHelico",
+      "clip": "clips/MarchHelico.clip.bin"
+    },
+    {
+      "name": "StopJeep",
+      "clip": "clips/StopJeep.clip.bin"
+    },
+    {
+      "name": "MarchJeep",
+      "clip": "clips/MarchJeep.clip.bin"
+    },
+    {
+      "name": "StopTank",
+      "clip": "clips/StopTank.clip.bin"
+    },
+    {
+      "name": "MarchTank",
+      "clip": "clips/MarchTank.clip.bin"
+    },
+    {
+      "name": "StopSkate",
+      "clip": "clips/StopSkate.clip.bin"
+    },
+    {
+      "name": "MarchSkate",
+      "clip": "clips/MarchSkate.clip.bin"
+    },
+    {
+      "name": "JumpSkate",
+      "clip": "clips/JumpSkate.clip.bin"
+    },
+    {
+      "name": "AirSkate",
+      "clip": "clips/AirSkate.clip.bin"
+    },
+    {
+      "name": "SlowdownSkate",
+      "clip": "clips/SlowdownSkate.clip.bin"
+    },
+    {
+      "name": "StopOver",
+      "clip": "clips/StopOver.clip.bin"
+    },
+    {
+      "name": "MarchOver",
+      "clip": "clips/MarchOver.clip.bin"
+    },
+    {
+      "name": "StopNage",
+      "clip": "clips/StopNage.clip.bin"
+    },
+    {
+      "name": "MarchNage",
+      "clip": "clips/MarchNage.clip.bin"
+    },
+    {
+      "name": "StopSurf",
+      "clip": "clips/StopSurf.clip.bin"
+    },
+    {
+      "name": "MarchSurf",
+      "clip": "clips/MarchSurf.clip.bin"
+    },
+    {
+      "name": "StopSuspend",
+      "clip": "clips/StopSuspend.clip.bin"
+    },
+    {
+      "name": "MarchSuspend",
+      "clip": "clips/MarchSuspend.clip.bin"
+    },
+    {
+      "name": "JumpSuspend",
+      "clip": "clips/JumpSuspend.clip.bin"
+    },
+    {
+      "name": "Non",
+      "clip": "clips/Non.clip.bin"
+    },
+    {
+      "name": "Hide",
+      "clip": "clips/Hide.clip.bin"
+    },
+    {
+      "name": "Push",
+      "clip": "clips/Push.clip.bin"
+    },
+    {
+      "name": "StopPop",
+      "clip": "clips/StopPop.clip.bin"
+    },
+    {
+      "name": "Pop",
+      "clip": "clips/Pop.clip.bin"
+    },
+    {
+      "name": "Win",
+      "clip": "clips/Win.clip.bin"
+    },
+    {
+      "name": "Turn",
+      "clip": "clips/Turn.clip.bin"
+    },
+    {
+      "name": "Vertigo",
+      "clip": "clips/Vertigo.clip.bin"
+    },
+    {
+      "name": "Advance",
+      "clip": "clips/Advance.clip.bin"
+    },
+    {
+      "name": "Recede",
+      "clip": "clips/Recede.clip.bin"
+    },
+    {
+      "name": "JumpAie",
+      "clip": "clips/JumpAie.clip.bin"
+    },
+    {
+      "name": "Ouf1a",
+      "clip": "clips/Ouf1a.clip.bin"
+    },
+    {
+      "name": "Ouf1b",
+      "clip": "clips/Ouf1b.clip.bin"
+    },
+    {
+      "name": "Ouf3",
+      "clip": "clips/Ouf3.clip.bin"
+    },
+    {
+      "name": "Ouf4",
+      "clip": "clips/Ouf4.clip.bin"
+    },
+    {
+      "name": "Ouf2",
+      "clip": "clips/Ouf2.clip.bin"
+    },
+    {
+      "name": "Ouf5",
+      "clip": "clips/Ouf5.clip.bin"
+    },
+    {
+      "name": "StopMarch",
+      "clip": "clips/StopMarch.clip.bin"
+    },
+    {
+      "name": "StopJump",
+      "clip": "clips/StopJump.clip.bin"
+    },
+    {
+      "name": "Bye",
+      "clip": "clips/Bye.clip.bin"
+    },
+    {
+      "name": "Switch",
+      "clip": "clips/Switch.clip.bin"
+    },
+    {
+      "name": "FireTank",
+      "clip": "clips/FireTank.clip.bin"
+    },
+    {
+      "name": "HelicoGlu",
+      "clip": "clips/HelicoGlu.clip.bin"
+    },
+    {
+      "name": "TakeDynamite",
+      "clip": "clips/TakeDynamite.clip.bin"
+    },
+    {
+      "name": "PutDynamite",
+      "clip": "clips/PutDynamite.clip.bin"
+    },
+    {
+      "name": "TakeSkate",
+      "clip": "clips/TakeSkate.clip.bin"
+    },
+    {
+      "name": "DeposeSkate",
+      "clip": "clips/DeposeSkate.clip.bin"
+    },
+    {
+      "name": "Mockery",
+      "clip": "clips/Mockery.clip.bin"
+    },
+    {
+      "name": "Mockeryi",
+      "clip": "clips/Mockeryi.clip.bin"
+    },
+    {
+      "name": "Mockeryp",
+      "clip": "clips/Mockeryp.clip.bin"
+    },
+    {
+      "name": "Stop",
+      "clip": "clips/Stop.clip.bin"
+    },
+    {
+      "name": "DeathLocked.Clear1",
+      "clip": "clips/DeathLocked.Clear1.clip.bin"
+    },
+    {
+      "name": "DeathLocked.Clear3",
+      "clip": "clips/DeathLocked.Clear3.clip.bin"
+    },
+    {
+      "name": "DeathLocked.Clear4",
+      "clip": "clips/DeathLocked.Clear4.clip.bin"
+    },
+    {
+      "name": "DeathLocked.Glu",
+      "clip": "clips/DeathLocked.Glu.clip.bin"
+    },
+    {
+      "name": "DeathLocked.Drown",
+      "clip": "clips/DeathLocked.Drown.clip.bin"
+    },
+    {
+      "name": "PickupBusy.Sucette",
+      "clip": "clips/PickupBusy.Sucette.clip.bin"
+    },
+    {
+      "name": "PickupBusy.Drink",
+      "clip": "clips/PickupBusy.Drink.clip.bin"
+    },
+    {
+      "name": "PickupBusy.Charge",
+      "clip": "clips/PickupBusy.Charge.clip.bin"
+    }
+  ]
+}

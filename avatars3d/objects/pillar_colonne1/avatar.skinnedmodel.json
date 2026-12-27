@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "pillar_rd_25a425",
+      "vertices": "pillar_rd_25a425.verts.bin",
+      "indices": "pillar_rd_25a425.idx.bin",
+      "vertexStride": 52,
+      "texture": "pillar_rd_25a425.png",
+      "diffuseColor": [
+        0.019377890554547975,
+        0.37618646516667625,
+        0.019377890554547975,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}

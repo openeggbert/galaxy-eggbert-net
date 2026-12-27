@@ -1,0 +1,24 @@
+{
+  "skeleton": "skeleton.bin",
+  "parts": [
+    {
+      "name": "mine_rd_cd1e29",
+      "vertices": "mine_rd_cd1e29.verts.bin",
+      "indices": "mine_rd_cd1e29.idx.bin",
+      "vertexStride": 52,
+      "texture": "mine_rd_cd1e29.png",
+      "diffuseColor": [
+        0.6106293713352442,
+        0.01359641774427122,
+        0.022474883960462138,
+        1.0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "Frames",
+      "clip": "clips/Frames.clip.bin"
+    }
+  ]
+}
