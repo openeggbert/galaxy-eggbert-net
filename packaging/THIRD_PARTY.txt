@@ -19,6 +19,7 @@ license texts are in licenses/:
   https://github.com/kniEngine/kni
 - SDL3 (zlib License): with FNA. https://libsdl.org
 - .NET, its runtime and libraries (MIT License). https://github.com/dotnet/runtime
+- Parts of cna-engine, in the game's own code (MIT License).
 
 Game data
 ---------

@@ -24,5 +24,7 @@
     <PackageReference Include="MonoGame.Framework.Android" Version="$(MonoGameVersion)" />
     <!-- The game's files, packed by tools/release/data_files.py; MainActivity unpacks them at the first start. -->
     <AndroidAsset Include="$(GameDataZip)" LogicalName="game.zip" Condition="'$(GameDataZip)' != ''" />
+    <!-- The licences: an APK is a zip, whoever has it can read them in assets/legal. -->
+    <AndroidAsset Include="$(GamePapers)/**" LogicalName="legal/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(GamePapers)' != ''" />
   </ItemGroup>
 </Project>

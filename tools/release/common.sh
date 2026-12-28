@@ -21,6 +21,7 @@ add_papers() {
     local folder="$1" engine="$2" library
     mkdir -p "$folder/licenses"
     cp LICENSE LICENSE-EXCEPTION.md CHANGELOG.md packaging/THIRD_PARTY.txt "$folder/"
+    cp LICENSES/{cna-engine,dotnet,dotnet-third-party}.txt "$folder/licenses/"
     if [[ -n "${3:-}" ]]; then cp "$3" "$folder/README.md"; fi
     case "$engine" in
         fna)
@@ -28,6 +29,6 @@ add_papers() {
             cp "$fna/licenses/LICENSE" "$folder/licenses/FNA.txt"
             for library in FNA3D FAudio SDL3-CS; do cp "$fna/lib/$library/LICENSE" "$folder/licenses/$library.txt"; done
             cp "${SDL_SOURCE:-$HOME/deps/SDL3-release}/LICENSE.txt" "$folder/licenses/SDL3.txt" ;;
-        *) cp "LICENSES/$engine.txt" "$folder/licenses/" ;;
+        *) cp LICENSES/{"$engine",sdl2,openal-soft}.txt "$folder/licenses/" ;;
     esac
 }

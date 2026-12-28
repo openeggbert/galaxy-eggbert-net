@@ -2,10 +2,11 @@
 
 > Taken in the C++ game's repository, before the port to C# (December 2026). The assets, the generated data and the
 > original-game material are the same here. What changed: the code is C#, ported by AI from the C++; CNA, cna-engine,
-> easy-gl, sharp-runtime and meta-gl are no longer linked, FNA (Ms-PL) with its native libraries is, under the
-> additional permission of `LICENSE-EXCEPTION.md`; `src/` holds parts ported from cna-engine (MIT, `LICENSES/cna-engine.txt`);
-> `tools/rd4_to_gltf/convert_avatar.py` is CNA's (Ms-PL, `LICENSES/cna.txt`); there is no web, Android or packaging
-> directory. The commit numbers and counts below are the C++ repository's.
+> easy-gl, sharp-runtime and meta-gl are no longer linked, FNA (Ms-PL) with its native libraries is, or MonoGame or KNI
+> (both Ms-PL) instead of it, under the additional permission of `LICENSE-EXCEPTION.md` (the owner extended it to those two on
+> 2026-12-28); `src/` holds parts ported from cna-engine (MIT, `LICENSES/cna-engine.txt`);
+> `tools/rd4_to_gltf/convert_avatar.py` is CNA's (Ms-PL, `LICENSES/cna.txt`); the web, Android and
+> packaging directories are new ones, written here. The commit numbers and counts below are the C++ repository's.
 
 What in this repository was produced with AI, which assets are generated, which parts are third-party,
 what derives from the original game, and under which licences. Taken at HEAD `114a4d66`
