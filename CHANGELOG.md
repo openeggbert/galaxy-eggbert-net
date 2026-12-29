@@ -3,7 +3,7 @@
 What changes for the players of Galaxy Eggbert. The newest version is first; its part of this file is the text of its release
 (`tools/release/notes.py`). The versions up to 0.5.0 were the C++ game, <https://github.com/openeggbert/galaxy-eggbert>.
 
-## [0.6.0] — unreleased
+## [0.6.0] — 2026-12-29
 
 The game is written anew in C#, on [FNA](https://fna-xna.github.io). It plays, looks and sounds as 0.5.0 did.
 
